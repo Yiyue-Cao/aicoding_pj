@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消失的六跳 · TickTrace 选题演示</title>
+<style>
+:root {color-scheme:light dark;--font-size-base:14px;--foreground:CanvasText;--muted-foreground:color-mix(in srgb, CanvasText 70%, Canvas);--border:color-mix(in srgb, CanvasText 17%, Canvas);--green:light-dark(#168361,#51d5ab);--red:light-dark(#c44e36,#ff826f)}
+body {margin:0 auto;max-width:760px;padding:clamp(14px,4vw,42px);font:16px/1.65 system-ui,"PingFang SC",sans-serif;color:var(--foreground);background:Canvas}
+header, footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted-foreground)}
+header b {letter-spacing:.15em;color:var(--green)}
+h1 {font-weight:650;font-size:clamp(24px,4vw,35px);margin:1em 0 .25em}
+h3 {font-size:17px;margin:0}
+p {margin:0 0 24px}
+section {padding:18px 0;border-block:1px solid var(--border)}
+.text-muted {color:var(--muted-foreground)}
+.text-small {font-size:13px}
+.tabular-nums {font-variant-numeric:tabular-nums}
+.viz-controls {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn {font:inherit;font-size:14px;border-radius:9px;border:1px solid var(--border);background:Canvas;color:CanvasText;padding:8px 12px;min-height:44px;cursor:pointer}
+.btn[aria-pressed=true] {background:CanvasText;color:Canvas}
+footer {margin:20px 0}
+</style>
+<header><b>TICKTRACE</b><span>选题演示 · 合成数据</span></header>
+<h1>方向看对了，钱亏在哪儿？</h1>
+<p>信号发出后，中间价从 100 涨到 104。切换下方的记录完整度，看看哪些结论仍然成立。</p>
+<section id="ticktrace-experiment" aria-label="合成多单复盘">
+  <h3>一笔模拟多单的损益拆解</h3>
+  <div class="text-small text-muted">一手 · 2 秒 · 价格以最小变动单位「跳」计</div>
+  <div class="viz-controls" role="group" aria-label="可用证据">
+    <button type="button" class="btn" data-case="full" aria-pressed="true">记录齐全</button>
+    <button type="button" class="btn" data-case="quote" aria-pressed="false">缺到达时行情</button>
+    <button type="button" class="btn" data-case="close" aria-pressed="false">缺平仓回报</button>
+  </div>
+  <div class="tt-axis text-small text-muted tabular-nums" aria-hidden="true">
+    <span>分项</span><div><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span><span>+4</span></div><span>变化</span>
+  </div>
+  <div id="tt-movements" class="tabular-nums" role="list" aria-label="各项对累计结果的影响"></div>
+  <div class="tt-status" aria-live="polite">
+    <strong id="tt-outcome"></strong>
+    <span id="tt-records" class="text-small text-muted"></span>
+  </div>
+</section>
+<style>
+  #ticktrace-experiment {display:grid;gap:10px;--tt-grid:7.5em minmax(0,1fr) 3.25em}
+  #ticktrace-experiment .tt-axis, #ticktrace-experiment .tt-item {display:grid;grid-template-columns:var(--tt-grid);align-items:center;gap:9px;font-size:var(--font-size-base)}
+  #ticktrace-experiment .tt-axis>div {display:flex;justify-content:space-between}
+  #ticktrace-experiment .tt-axis>div span {width:0;display:grid;justify-content:center;font-size:12px}
+  #ticktrace-experiment .tt-item {min-height:38px}
+  #ticktrace-experiment .tt-item>span:last-child, #ticktrace-experiment .tt-axis>span:last-child {text-align:end}
+  #ticktrace-experiment .tt-track {position:relative;align-self:stretch;background:linear-gradient(90deg,transparent calc(33.3333% - 0.5px),var(--muted-foreground) calc(33.3333% - 0.5px) calc(33.3333% + 0.5px),transparent calc(33.3333% + 0.5px))}
+  #ticktrace-experiment .tt-bar {position:absolute;top:9px;bottom:9px;border-radius:3px;background:var(--red)}
+  #ticktrace-experiment .tt-next {position:absolute;top:calc(100% - 9px);height:18px;border-left:1px dashed var(--muted-foreground)}
+  #ticktrace-experiment .tt-total {font-weight:500}
+  #ticktrace-experiment .tt-status {display:grid;gap:4px;padding-top:9px;border-top:1px solid var(--border)}
+  @media (max-width:460px) {
+    #ticktrace-experiment {--tt-grid:6.3em minmax(0,1fr) 2.6em}
+    #ticktrace-experiment .tt-axis, #ticktrace-experiment .tt-item {font-size:13px}
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById("ticktrace-experiment")
+  const chart = root.querySelector("#tt-movements")
+  const buttons = Array.from(root.querySelectorAll("button[data-case]"))
+  const pct = x => ((x + 2) / 6 * 100) + "%"
+  const signed = x => x > 0 ? "+" + x : String(x).replace("-", "−")
+  const examples = {
+    full: "中间价 100 → 103 → 104　买入 104　卖出 103　双边费用 1 跳",
+    quote: "中间价 100 → 未知 → 104　买入 104　卖出 103　双边费用 1 跳",
+    close: "中间价 100 → 103 → 104　买入 104　卖出价格与最终仓位待核实"
+  }
+  function show(key) {
+    if (!buttons.some(b => b.dataset.case === key)) key = "full"
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.case === key))
+    chart.replaceChildren()
+    const steps = [["中间价变动", 4]]
+    if (key === "quote") steps.push(["买入价差合计", -4])
+    else steps.push(["到达前变动", -3], ["买入偏离", -1])
+    if (key !== "close") steps.push(["卖出偏离", -1], ["双边费用", -1])
+    else steps.push(["卖出偏离", null], ["双边费用", null])
+    let balance = 0
+    function row(label, value, total) {
+      const item = document.createElement("div")
+      item.className = "tt-item" + (total ? " tt-total" : "")
+      item.setAttribute("role", "listitem")
+      const name = document.createElement("span")
+      name.textContent = label
+      const track = document.createElement("div")
+      track.className = "tt-track"
+      track.setAttribute("aria-hidden","true")
+      const amount = document.createElement("span")
+      amount.textContent = value === null ? "待核" : signed(value)
+      if (value !== null) {
+        const start = total ? 0 : balance
+        balance = start + value
+        const bar = document.createElement("div")
+        bar.className = "tt-bar"
+        bar.style.left = pct(Math.min(start, balance))
+        bar.style.width = (Math.abs(value) / 6 * 100) + "%"
+        if (value > 0) bar.style.background = "var(--green)"
+        if (total) bar.style.background = "var(--foreground)"
+        track.append(bar)
+        if (!total && !(key === "close" && label === "买入偏离")) {
+          const connector = document.createElement("div")
+          connector.className = "tt-next"
+          connector.style.left = pct(balance)
+          track.append(connector)
+        }
+      }
+      item.append(name,track,amount)
+      chart.append(item)
+    }
+    for (const [name, delta] of steps) row(name, delta, false)
+    row("净损益", key === "close" ? null : balance, true)
+    root.querySelector("#tt-outcome").textContent = key === "close" ? "暂缓结算 · 缺少平仓证据" :
+      key === "quote" ? "净亏 2 跳 · 买入端 4 跳暂不能细分" : "净亏 2 跳 · 收支已核对"
+    root.querySelector("#tt-records").textContent = examples[key]
+  }
+  show("full")
+  for (const button of buttons) {
+    button.addEventListener("click", () => show(button.dataset.case))
+  }
+})()
+</script>
+<footer>以中间价为比较基准。到达前价格的变化无法证明提速后一定能省下多少成本。<br>本页展示预设情景，尚未接入 AI 或交易系统。</footer>
+</html>
