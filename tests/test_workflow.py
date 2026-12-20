@@ -111,12 +111,13 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(short["fact"]["signal"]["curve"][-1]["value"],"7")
 
     def test_bad_model_path_cannot_create_data(self):
-        from ticktrace.specialists import select_paths
+        from ticktrace.investigate import signals
+        from ticktrace.board import Board, pick
         from ticktrace.ledger import assess
         from ticktrace.agents import map_labels
         c = self.packet["cases"][1]
         fact = assess(c,map_labels(self.packet["labels"],"local")[0])
-        with patch("ticktrace.specialists.infer",return_value={c["id"]:"arrival"}):
-            select_paths([c],{c["id"]:fact},"codex")
+        with patch("ticktrace.board.infer",return_value={c["id"]:pick("arrival","coverage","Test response.")}):
+            signals(Board("codex",{},lambda *a,**kw:None),[c],{c["id"]:fact})
         self.assertTrue(fact["signal"]["fallback"])
         self.assertNotEqual(fact["signal"]["choice"],"arrival")

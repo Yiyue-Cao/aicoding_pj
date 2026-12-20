@@ -12,9 +12,9 @@ def main():
     parser = argparse.ArgumentParser(description="Review a synthetic trading session")
     parser.add_argument("--input",type=Path,default=ROOT/"examples/session.json")
     parser.add_argument("--out",type=Path,default=ROOT/"runs/demo")
-    parser.add_argument("--engine",choices=("local","codex"),default="local")
+    parser.add_argument("--engine",choices=("local","codex","replay"),default="local")
     parser.add_argument("--resume",action="store_true")
-    parser.add_argument("--pause-after",choices=("ledger","draft"))
+    parser.add_argument("--pause-after",choices=("ledger","draft","challenge"))
     parser.add_argument("--approve",metavar="OWNER")
     parser.add_argument("--bundle",metavar="ID")
     args = parser.parse_args()
@@ -22,7 +22,19 @@ def main():
         sign(args.out,args.approve,args.bundle)
         print("Recorded local owner approval. No delivery was sent.")
         return
-    result = execute(read(args.input),args.out,args.engine,args.resume,args.pause_after)
+    def progress(event):
+        stage = event["stage"]
+        if stage=="dispatch":
+            print(f'  → {event["role"].upper()}  {", ".join(event["ids"])}',flush=True)
+        elif stage=="decision":
+            for key, answer in event["answers"].items():
+                print(f'    {key}  {answer["choice"]} / {answer["tool"]}  {answer["handoff"]}',flush=True)
+        elif stage=="review":
+            for key, row in event["decisions"].items():
+                if row["verdict"]!="accept":
+                    print(f'    {key}  {row["verdict"].upper()}  {row["reason"]}',flush=True)
+    print({"local":"Offline policy run","codex":"Live Codex calls","replay":"Offline playback of saved Codex decisions"}[args.engine],flush=True)
+    result = execute(read(args.input),args.out,args.engine,args.resume,args.pause_after,progress)
     if result is None:
         print("Checkpoint saved. Resume without --pause-after.")
         return

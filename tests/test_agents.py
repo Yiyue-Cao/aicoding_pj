@@ -2,7 +2,10 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 from ticktrace.agents import validate, draft, map_labels
-from ticktrace.critic import review, challenge
+from ticktrace.critic import challenge
+from ticktrace.board import Board, pick
+from ticktrace.workflow import execute
+from tempfile import TemporaryDirectory
 from ticktrace.ledger import assess
 from tools.fixtures import sample
 from tools.evaluate import evaluate
@@ -27,13 +30,18 @@ class RoleTests(unittest.TestCase):
 
     def test_repair_unsupported_language(self):
         self.note["text"]="A faster gateway guarantees a profit."
-        results = review([self.case],self.tags,{"TR-01":self.fact},{"TR-01":self.note},"local")
-        self.assertEqual([r["verdict"] for r in results["TR-01"]],["revise","accept"])
+        self.assertEqual(challenge(self.case,self.tags,self.fact,self.note)[0],"revise")
 
     def test_retry_limit(self):
-        with patch("ticktrace.critic.infer",return_value={"TR-01":"revise"}):
-            results = review([self.case],self.tags,{"TR-01":self.fact},{"TR-01":self.note},"codex")
-        self.assertEqual([r["verdict"] for r in results["TR-01"]],["revise","revise","hold"])
+        original=Board.ask
+        def dispute(self,role,jobs,tools,local):
+            if role=="critic":
+                local={i:pick("revise","clear","Test a repeated veto.") for i in jobs}
+            return original(self,role,jobs,tools,local)
+        with patch.object(Board,"ask",dispute), TemporaryDirectory() as temp:
+            r=execute(sample(),temp)
+        self.assertEqual([v["verdict"] for v in r["cases"][0]["review"]],["revise","revise","hold"])
+        self.assertIsNone(r["net"])
 
     def test_backwards_compatibility(self):
         self.assertEqual(evaluate()["candidate"]["correct"],9)

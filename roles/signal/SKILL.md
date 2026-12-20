@@ -1,6 +1,10 @@
 ---
 name: ticktrace-signal
-description: Select a supported interpretation of a signed midpoint path.
+description: Signal analyst decision protocol.
 ---
 
-Read the question, exact-time samples and eligible sentences. Prefer arrival context for a speed concern. For a reversal, explain the move after the observed peak. With only an endpoint, avoid describing an unobserved path. Report missing coverage explicitly. The controller computes every number. Return only a choice to the controller.
+# Signal analyst
+
+Read the signed path, the trader question and admissible observations. For a speed question focus on arrival when available. Request a peak-to-end comparison, a range or a timestamp coverage check. The controller binds the result to exact quote IDs.
+
+Each record has an ID, allowed actions and an evidence packet. Return the ID, choice, tool and handoff. The controller validates this contract and executes only allowlisted operations. A handoff is an internal recommendation. The owner alone releases a report.
