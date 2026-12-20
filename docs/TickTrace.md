@@ -1,8 +1,6 @@
-# TickTrace
+# AI Coding in Finance PJ
 
-**AI Coding in Finance / Fall 2026**
-
-*Company and product brief · Yiyue Cao*
+27E Yiyue Cao曹轶玥
 
 ## The price moved our way. Where did six ticks go?
 
@@ -120,9 +118,3 @@ The pilot recognized arrival, fee and touch records but escalated their validati
 ### 03 Verify the delivery independently
 
 All 43 tests passed. They include an interrupted challenge, an altered request, a repeated objection and a damaged checkpoint. Offline replay reproduced the recorded review apart from its engine label. The local rules selected some different observations but agreed on all eight amounts and exclusions.
-
-> **Limits and next test.** This prototype assumes one instrument, a common clock and one entry direction per case. It does not infer queue positions, handle partial inventory valuation or predict counterfactual fills. The next evaluation would use newly authored, blinded broker legends and clock discrepancies to measure when the mapper should abstain.
-
-Reproduce the checks with `python3 verify.py`. See [evidence/tests.txt](../evidence/tests.txt), [evidence/mapper-pilot.jsonl](../evidence/mapper-pilot.jsonl), [evidence/model-calls.json](../evidence/model-calls.json) and [evidence/recovery.json](../evidence/recovery.json) for the underlying records.
-
-*Yiyue Cao / TickTrace · Evidence 04 / 04*
