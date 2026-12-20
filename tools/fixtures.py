@@ -55,7 +55,7 @@ def sample():
     g["events"].append(deepcopy(g["events"][-2]))
     h = example("TR-08", "Conflicting confirmations", "Which conflicting fill should we trust?")
     h["events"].append(dict(h["events"][-2], px=105))
-    return dict(session="DEMO-01", instrument="SIM-FUT", labels=TAGS, cases=[a,b,c,d,e,f,g,h])
+    return dict(session="DEMO-01", instrument="SIM-FUT", labels=dict(TAGS), cases=[a,b,c,d,e,f,g,h])
 
 
 def write(name, packet):
