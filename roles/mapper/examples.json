@@ -21,7 +21,8 @@
   ],
   "fee": [
     "total commission charged",
-    "round trip fees cost"
+    "round trip fees cost",
+    "brokerage levy aggregate charge"
   ],
   "touch": [
     "limit price touched without execution evidence",
