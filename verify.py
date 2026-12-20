@@ -4,11 +4,13 @@ import hashlib
 import json
 from decimal import Decimal
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 sys.dont_write_bytecode = True
 from ticktrace.workflow import ROOT, read, execute, digest, fingerprint, publish
 from ticktrace.render import render
+from tools.assemble import presentation, replay_and_check
 from tools.evaluate import evaluate
 from tools.rehearse import rehearse
 
@@ -24,7 +26,7 @@ def main():
         raise SystemExit("Run verify.py without Python optimization flags.")
     suite = unittest.defaultTestLoader.discover(str(ROOT/"tests"))
     result = unittest.TextTestRunner().run(suite)
-    check(result.wasSuccessful() and result.testsRun >= 29, "automated test suite")
+    check(result.wasSuccessful() and result.testsRun >= 43, "automated test suite")
     folder = ROOT/"reports"
     model = read(folder/"review.json")
     files = read(folder/"manifest.json")
@@ -44,6 +46,12 @@ def main():
               "machine-readable subtotal")
     with TemporaryDirectory() as temp:
         local = execute(packet,temp)
+        replay = execute(packet,Path(temp)/"replay","replay")
+        replay_and_check(replay,model)
+        check(replay["cases"]==model["cases"],"seven role calls reproduced from offline records")
+        updated = execute(read(ROOT/"examples/late.json"),temp,resume=True)
+        check((ROOT/"START_HERE.html").read_text(encoding="utf8")==presentation(model,local,updated),
+              "standalone classroom view backed by all three runs")
         def economics(report):
             return [(c["id"],c["fact"]["status"],c["fact"]["net"],c["fact"]["rows"])
                     for c in report["cases"]]

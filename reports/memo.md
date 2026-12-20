@@ -18,6 +18,8 @@ By order arrival the signed move was 3 ticks at 80 ms (Q2).
 
 A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.
 
+Desk ticket · Track this pattern next session. Route to Execution research.
+
 | Component | Tick-lots | Evidence |
 |---|---:|---|
 | Midpoint move | 4 | I1, Q1, Q3, F2 |
@@ -36,6 +38,10 @@ The last observed signed move was 4 ticks at 2000 ms (Q3).
 
 A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.
 
+Additional check · Arrival 80 ms. Nearest book 81 ms (+1 ms). Reject this quote for arrival attribution.
+
+Desk ticket · Request timestamp-matched quotes. Route to Market data team.
+
 | Component | Tick-lots | Evidence |
 |---|---:|---|
 | Midpoint move | 4 | I1, Q1, Q3, F2 |
@@ -53,6 +59,10 @@ The last observed signed move was 4 ticks at 2000 ms (Q3).
 
 A touch cannot establish a fill or queue position. Match the execution ID to a receipt.
 
+Additional check · 1 touch(es), 0 exit receipt(s), 0 final charge(s). Request a closing receipt. A touch cannot settle the order.
+
+Desk ticket · Obtain missing trade and position records. Route to Reconciliation desk.
+
 
 Review outcome · Correctly withheld
 
@@ -63,6 +73,8 @@ VERIFIED · Closed result 4.5 tick-lots. Direction-adjusted midpoint change 12 t
 The last observed signed move was 7 ticks at 2000 ms (Q3).
 
 Match the round-trip charge to the fee statement before releasing a net number.
+
+Desk ticket · Retain the reconciliation for sign-off. Route to Desk owner.
 
 | Component | Tick-lots | Evidence |
 |---|---:|---|
@@ -82,6 +94,8 @@ The last observed signed move was 4 ticks at 2000 ms (Q3).
 
 Compare unmatched quantity with a position statement. A mark is insufficient for a realized close.
 
+Desk ticket · Obtain missing trade and position records. Route to Reconciliation desk.
+
 
 Review outcome · Correctly withheld
 
@@ -93,6 +107,8 @@ The last observed signed move was 4 ticks at 2000 ms (Q3).
 
 Match the round-trip charge to the fee statement before releasing a net number.
 
+Desk ticket · Obtain the final fee file. Route to Reconciliation desk.
+
 
 Review outcome · Correctly withheld
 
@@ -103,6 +119,8 @@ VERIFIED · Closed result 4 tick-lots. Direction-adjusted midpoint change 10 tic
 The last observed signed move was 10 ticks at 2000 ms (Q3).
 
 Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.
+
+Desk ticket · Retain the reconciliation for sign-off. Route to Desk owner.
 
 | Component | Tick-lots | Evidence |
 |---|---:|---|
@@ -122,11 +140,13 @@ The event set is quarantined. Withhold the price path.
 
 Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.
 
+Desk ticket · Resolve conflicting or quarantined source data. Route to Reconciliation desk.
+
 
 Review outcome · Quarantined evidence
 
 ## Provenance
 
-Engine `codex` · release `1.1`
+Engine `codex` · release `2.0`
 
 Input fingerprint `b80ea9c5bfd8b1f152d0bfde2d736cc325dff7ae3801d16e88c7b82d7d6fe9bb`
