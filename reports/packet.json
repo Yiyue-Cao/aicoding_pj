@@ -1,0 +1,680 @@
+{
+  "session": "DEMO-01",
+  "instrument": "SIM-FUT",
+  "labels": {
+    "D": "Desk sends a trading decision",
+    "B": "Venue best bid and ask snapshot",
+    "A": "Order arrives at the exchange",
+    "E": "Opening fill confirmed",
+    "X": "Closing execution confirmation",
+    "C": "Total commission charged",
+    "T": "Limit price touched without execution evidence"
+  },
+  "cases": [
+    {
+      "id": "TR-01",
+      "title": "The missing six ticks",
+      "question": "Would a faster network have saved the loss?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        }
+      ]
+    },
+    {
+      "id": "TR-02",
+      "title": "Gap in the feed",
+      "question": "Can we separate arrival drift from entry price?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "Q4",
+          "tag": "B",
+          "ms": 81,
+          "bid": 101,
+          "ask": 103
+        }
+      ]
+    },
+    {
+      "id": "TR-03",
+      "title": "A touch without a receipt",
+      "question": "Did the quote touch prove a closing fill?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "T1",
+          "tag": "T",
+          "ms": 2000,
+          "price": 103
+        }
+      ]
+    },
+    {
+      "id": "TR-04",
+      "title": "Two exits on a short",
+      "question": "How much did we retain after fees?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "SELL",
+          "qty": 2
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 199,
+          "ask": 201
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 198,
+          "ask": 200
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 2,
+          "px": 198
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 193,
+          "ask": 195
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 192,
+          "ask": 194
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 194
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1.5"
+        },
+        {
+          "id": "Q4",
+          "tag": "B",
+          "ms": 1500,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "F3",
+          "tag": "X",
+          "ms": 1500,
+          "px": 196,
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "TR-05",
+      "title": "Half the position",
+      "question": "Is the remaining position closed or marked?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 2
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 2,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        }
+      ]
+    },
+    {
+      "id": "TR-06",
+      "title": "Fee file outstanding",
+      "question": "Can we publish net profit before fees?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        }
+      ]
+    },
+    {
+      "id": "TR-07",
+      "title": "Retransmitted closing fill",
+      "question": "Did duplicate messages change our net?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 109,
+          "ask": 111
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 109
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 109
+        }
+      ]
+    },
+    {
+      "id": "TR-08",
+      "title": "Conflicting confirmations",
+      "question": "Which conflicting fill should we trust?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 105
+        }
+      ]
+    }
+  ]
+}

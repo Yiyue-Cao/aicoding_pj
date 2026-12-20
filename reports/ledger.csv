@@ -1,0 +1,24 @@
+case,status,net_tick_lots,unmatched_lots,component,tick_lots,source_ids
+TR-01,VERIFIED,-2,0,move,4,"I1, Q1, Q3, F2"
+TR-01,VERIFIED,,,drift,-3,"I1, Q1, A1, Q2, F1"
+TR-01,VERIFIED,,,entry,-1,"A1, Q2, F1"
+TR-01,VERIFIED,,,exit,-1,"Q3, F2"
+TR-01,VERIFIED,,,fees,-1,C1
+TR-02,LIMITED,-2,0,move,4,"I1, Q1, Q3, F2"
+TR-02,LIMITED,,,combined,-4,"I1, Q1, F1"
+TR-02,LIMITED,,,exit,-1,"Q3, F2"
+TR-02,LIMITED,,,fees,-1,C1
+TR-03,PENDING,,1,,,
+TR-04,VERIFIED,4.5,0,move,12,"I1, Q1, Q4, Q3, F3, F2"
+TR-04,VERIFIED,,,drift,-2,"I1, Q1, A1, Q2, F1"
+TR-04,VERIFIED,,,entry,-2,"A1, Q2, F1"
+TR-04,VERIFIED,,,exit,-2,"Q4, Q3, F3, F2"
+TR-04,VERIFIED,,,fees,-1.5,C1
+TR-05,PENDING,,1,,,
+TR-06,PENDING,,0,,,
+TR-07,VERIFIED,4,0,move,10,"I1, Q1, Q3, F2"
+TR-07,VERIFIED,,,drift,-3,"I1, Q1, A1, Q2, F1"
+TR-07,VERIFIED,,,entry,-1,"A1, Q2, F1"
+TR-07,VERIFIED,,,exit,-1,"Q3, F2"
+TR-07,VERIFIED,,,fees,-1,C1
+TR-08,HOLD,,,,,

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>TickTrace | Execution review</title>
+<style>
+:root{--ink:#152d33;--quiet:#536b70;--line:#dbe4e3;--paper:#f4f6f4;--teal:#007566;--rust:#b24431;--mint:#d9f3ea;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;text-align:left}
+button:focus-visible,select:focus-visible{outline:3px solid #168474;outline-offset:-3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-spacing:-1.2px}h2{font-size:18px;letter-spacing:-.35px}
+small,.quiet{color:var(--quiet)}small{font-size:12px}
+main,header>div,footer{width:min(1340px,94%);margin:auto}
+header{background:#0e2c32;color:white}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header>div{min-height:70px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:660;letter-spacing:-.6px;font-size:22px}
+.brand svg{color:#73e8c2}
+.meta,.cap{font:11px/1.5 var(--mono);letter-spacing:1.1px;text-transform:uppercase;color:var(--quiet)}
+.meta{color:#b9d5d0}
+header button{border:1px solid #507478;border-radius:6px;padding:7px 13px;font-size:12px}
+header button:hover{background:#295059}
+.title{padding:30px 0 22px}
+.title .cap{margin-bottom:6px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.metric{background:white;padding:16px 21px}
+.metric strong{display:block;font-size:29px;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:3px 0;line-height:1.3}
+.workspace{display:grid;grid-template-columns:305px minmax(0,1fr);gap:18px;align-items:start;margin-top:20px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+#queue{overflow:hidden}
+#filters{padding:17px}
+select{max-width:100%;font-size:12px;border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:6px}
+.order{display:block;width:100%;border-top:1px solid var(--line);padding:15px 16px;min-height:87px}
+.order:hover{background:#f3f8f7}
+.order[aria-pressed=true]{background:#e4f4f0;box-shadow:inset 4px 0 var(--teal)}
+.order b{font-weight:600;font-size:14px}
+.order .row{margin-bottom:6px;gap:6px}
+code,.value{font:12px var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 10px/19px var(--mono);padding:1px 7px;letter-spacing:.4px;border-radius:5px;background:#eaf1f9;color:#325579}
+.VERIFIED{color:#006754;background:#dcf4ea}
+.PENDING{color:#854e0a;background:#fcf0d7}
+.HOLD{background:#fee7e3;color:#a23824}
+.positive{color:var(--teal)}.negative{color:var(--rust)}
+.detail{padding:24px;overflow-wrap:anywhere}
+#headline{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.8px;line-height:1.2;margin:12px 0 5px}
+#question{font-size:16px;color:var(--quiet)}
+.divider{border:0;border-top:1px solid var(--line);margin:20px 0}
+.columns{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(185px,1fr);gap:24px;align-items:start}
+.water{display:grid;grid-template-columns:119px minmax(0,1fr) 47px;align-items:center;gap:9px;width:100%;padding:0 4px;min-height:39px;font-size:13px;border-radius:4px}
+button.water:hover,button.water[aria-pressed=true]{background:#edf5f2}
+.water .value{text-align:right;font-size:13px}
+.track{height:100%;position:relative;display:block}
+.zero{position:absolute;inset-block:0;border-left:1px solid #b4c5c3}
+.bar{position:absolute;top:10px;height:19px;border-radius:3px;background:var(--teal)}
+.bar.down{background:#d97154}.bar.total{background:var(--ink)}
+.connector{position:absolute;top:29px;height:20px;border-left:1px dashed #849a9b}
+.hint{background:#f2f6f4;border-radius:8px;padding:16px;min-height:160px}
+.hint p{margin:9px 0 13px}
+#waterfall{margin:12px 0 9px}
+.alert{padding:18px;border-left:3px solid #c99043;background:#fffaee}
+#reviewed{font-size:12px;color:var(--quiet)}
+#sources{margin-top:8px;color:var(--teal);font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;text-align:left;margin:10px 0}
+td,th{font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--quiet);font-weight:500}
+td{font-family:var(--mono)}
+tr.hit{background:#e3f4ef}
+td:first-child{border-radius:4px 0 0 4px}
+summary{cursor:pointer;font-weight:570}
+details{margin-top:16px;font-size:13px}
+details p{margin-top:10px}
+footer{padding:20px 0 34px;font-size:12px;color:var(--quiet)}
+@media(max-width:1040px){.columns{grid-template-columns:1fr}.workspace{grid-template-columns:270px minmax(0,1fr)}.hint{min-height:0}}
+@media(max-width:780px){.summary{grid-template-columns:1fr 1fr}.workspace{grid-template-columns:1fr}.metric,.detail{padding:14px}.metric strong{font-size:23px}.title{padding:20px 0 16px}header .meta{display:none}#orders{display:grid;grid-template-columns:1fr 1fr}.order{padding:10px 12px}.order b{font-size:12px}.order .value{display:none}.water{grid-template-columns:98px minmax(0,1fr) 42px;font-size:12px}.water .value{font-size:12px}td,th{padding:6px 4px;font-size:11px}.cap{letter-spacing:.4px}.row{gap:7px}}
+@media print{header button,#queue,select{display:none}.workspace,.columns{display:block}.panel{border:0}.detail{padding:0}.bar,header,.pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}main,header>div,footer{width:100%}.hint{margin-top:12px}table,.water{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg width="34" height="31" viewBox="0 0 34 31" fill="none" aria-hidden="true"><path d="M1 8h32M17 9v21M4 2v12M29 2v12M10 18h14M10 24h14" stroke="currentColor" stroke-width="3"/></svg>TickTrace</div><div class="meta">POST-TRADE ANALYTICS &nbsp; / &nbsp; SYNTHETIC SESSION</div><button id="print">Print case ↗</button></div></header>
+<main>
+<div class="title row"><div><div class="cap" id="session"></div><h1>Execution review</h1></div><span id="engine" class="cap"></span></div>
+<div class="summary" id="summary"></div>
+<p id="priority" style="margin-top:14px;color:var(--quiet)"></p>
+<div class="workspace">
+<aside class="panel" id="queue"><div id="filters" class="row"><h2>Cases</h2><select aria-label="Filter cases" id="filter"><option value="">All cases</option><option>VERIFIED</option><option>LIMITED</option><option>PENDING</option><option>HOLD</option></select></div><div id="orders"></div></aside>
+<article id="detail" class="panel detail" aria-live="polite">
+<div id="identity" class="row"></div><h2 id="headline"></h2><p id="question"></p>
+<hr class="divider">
+<div class="columns">
+<section><div class="row"><h2>Result bridge</h2><small>Tick-lots</small></div>
+<div id="waterfall"></div><small id="guidance"></small></section>
+<section class="hint"><div class="cap">Analyst note</div><p id="answer"></p><p id="focus"></p><div id="reviewed"></div></section>
+</div>
+<hr class="divider">
+<div class="row"><h2>Signal path</h2><small>Signed ticks per contract · first 2 seconds</small></div>
+<div id="path" class="row" style="justify-content:start;gap:6px;margin:10px 0"></div>
+<p id="signal" class="quiet"></p>
+<hr class="divider">
+<div class="row"><h2>Event trail</h2><small>Venue clock · milliseconds</small></div>
+<div id="sources"></div>
+<table><thead><tr><th>Ref</th><th>Time</th><th>Event</th><th>Record</th></tr></thead><tbody id="timeline"></tbody></table>
+<details><summary>Role decisions and lineage</summary><div id="lineage"></div></details>
+</article>
+</div>
+<footer>One tick-lot is one price tick on one contract. Closed totals exclude unresolved cases. Review exceptions with the desk owner before release.</footer>
+</main>
+<script id="packet" type="application/json">{"priority":{"action":"HOLD","instruction":"Inspect the quarantined records with the desk owner before relying on this session.","cases":["TR-08"],"fallback":false},"session":"DEMO-01","instrument":"SIM-FUT","source":"b80ea9c5bfd8b1f152d0bfde2d736cc325dff7ae3801d16e88c7b82d7d6fe9bb","program":"5eafadc8b01ef8ee375f35ba0db8ac111be1c8e912a8fc9e7e5c3939e81a5dd0","version":"1.1","engine":"codex","legend":{"D":"Desk sends a trading decision","B":"Venue best bid and ask snapshot","A":"Order arrives at the exchange","E":"Opening fill confirmed","X":"Closing execution confirmation","C":"Total commission charged","T":"Limit price touched without execution evidence"},"mapping":{"D":"intent","B":"quote","A":"arrival","E":"entry","X":"exit","C":"fee","T":"touch"},"diagnostics":{"D":{"nearest":"intent","similarity":0.6324,"gap":0.6324},"B":{"nearest":"quote","similarity":1.0,"gap":0.8322},"A":{"nearest":"arrival","similarity":0.886,"gap":0.886},"E":{"nearest":"entry","similarity":0.8768,"gap":0.3496},"X":{"nearest":"exit","similarity":0.886,"gap":0.6966},"C":{"nearest":"fee","similarity":1.0,"gap":1.0},"T":{"nearest":"touch","similarity":1.0,"gap":0.8322}},"cases":[{"id":"TR-01","title":"The missing six ticks","question":"Would a faster network have saved the loss?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103},{"id":"C1","tag":"C","ms":2100,"cost":"1"}],"fact":{"rows":[{"key":"move","label":"Midpoint move","value":"4","refs":["I1","Q1","Q3","F2"]},{"key":"drift","label":"Before arrival","value":"-3","refs":["I1","Q1","A1","Q2","F1"]},{"key":"entry","label":"Entry vs arrival","value":"-1","refs":["A1","Q2","F1"]},{"key":"exit","label":"Exit vs midpoint","value":"-1","refs":["Q3","F2"]},{"key":"fees","label":"Fees","value":"-1","refs":["C1"]}],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103,"kind":"exit"},{"id":"C1","tag":"C","ms":2100,"cost":"1","kind":"fee"}],"duplicates":[],"net":"-2","side":"BUY","opened":1,"closed":1,"unmatched":0,"proof":["F1","F2","C1"],"status":"VERIFIED","issue":"","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"3","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"4","id":"Q3","arrival":false}],"choice":"arrival","text":"By order arrival the signed move was 3 ticks at 80 ms (Q2).","fallback":false}},"note":{"lens":"timing","text":"Closed result -2 tick-lots. Direction-adjusted midpoint change 4 tick-lots.","focus":"A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q3","F2","C1"]},"review":[{"round":1,"verdict":"accept","reason":"Independent postings agree","lens":"timing"}],"source":"1361c45f62081d99a53e8d3c5c2d41ddb735ba2725e8e514a3c6d97d122e1fb5"},{"id":"TR-02","title":"Gap in the feed","question":"Can we separate arrival drift from entry price?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103},{"id":"C1","tag":"C","ms":2100,"cost":"1"},{"id":"Q4","tag":"B","ms":81,"bid":101,"ask":103}],"fact":{"rows":[{"key":"move","label":"Midpoint move","value":"4","refs":["I1","Q1","Q3","F2"]},{"key":"combined","label":"Entry vs intent","value":"-4","refs":["I1","Q1","F1"]},{"key":"exit","label":"Exit vs midpoint","value":"-1","refs":["Q3","F2"]},{"key":"fees","label":"Fees","value":"-1","refs":["C1"]}],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104,"kind":"entry"},{"id":"Q4","tag":"B","ms":81,"bid":101,"ask":103,"kind":"quote"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103,"kind":"exit"},{"id":"C1","tag":"C","ms":2100,"cost":"1","kind":"fee"}],"duplicates":[],"net":"-2","side":"BUY","opened":1,"closed":1,"unmatched":0,"proof":["F1","F2","C1"],"status":"LIMITED","issue":"No matched arrival book. Keep the entry difference combined","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":81,"value":"2","id":"Q4","arrival":false},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"4","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 4 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"timing","text":"Closed result -2 tick-lots. No matched arrival book. Keep the entry difference combined.","focus":"A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.","references":["I1","Q1","A1","F1","Q4","V1","V2","V3","Q3","F2","C1"]},"review":[{"round":1,"verdict":"accept","reason":"Independent postings agree","lens":"timing"}],"source":"9bcc5df05fd2c1eeb315506d8f3a05f7c1cf717248ef4081ef568107ee95b712"},{"id":"TR-03","title":"A touch without a receipt","question":"Did the quote touch prove a closing fill?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"T1","tag":"T","ms":2000,"price":103}],"fact":{"rows":[],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105,"kind":"quote"},{"id":"T1","tag":"T","ms":2000,"price":103,"kind":"touch"}],"duplicates":[],"net":null,"side":"BUY","opened":1,"closed":0,"unmatched":1,"proof":[],"status":"PENDING","issue":"Unmatched quantity. Request closing fills and a position statement","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"3","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"4","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 4 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"fill","text":"Unmatched quantity. Request closing fills and a position statement. Final net withheld.","focus":"A touch cannot establish a fill or queue position. Match the execution ID to a receipt.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q3","T1"]},"review":[{"round":1,"verdict":"accept","reason":"Correctly withheld","lens":"fill"}],"source":"2ade20c516143d07096506b0a4fcf5d1a8df0587041aeede3b1d37e302000e0f"},{"id":"TR-04","title":"Two exits on a short","question":"How much did we retain after fees?","raw":[{"id":"I1","tag":"D","ms":0,"side":"SELL","qty":2},{"id":"Q1","tag":"B","ms":0,"bid":199,"ask":201},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":198,"ask":200},{"id":"F1","tag":"E","ms":80,"qty":2,"px":198},{"id":"V1","tag":"B","ms":250,"bid":194,"ask":196},{"id":"V2","tag":"B","ms":500,"bid":193,"ask":195},{"id":"V3","tag":"B","ms":1000,"bid":194,"ask":196},{"id":"Q3","tag":"B","ms":2000,"bid":192,"ask":194},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":194},{"id":"C1","tag":"C","ms":2100,"cost":"1.5"},{"id":"Q4","tag":"B","ms":1500,"bid":194,"ask":196},{"id":"F3","tag":"X","ms":1500,"px":196,"qty":1}],"fact":{"rows":[{"key":"move","label":"Midpoint move","value":"12","refs":["I1","Q1","Q4","Q3","F3","F2"]},{"key":"drift","label":"Before arrival","value":"-2","refs":["I1","Q1","A1","Q2","F1"]},{"key":"entry","label":"Entry vs arrival","value":"-2","refs":["A1","Q2","F1"]},{"key":"exit","label":"Exit vs midpoint","value":"-2","refs":["Q4","Q3","F3","F2"]},{"key":"fees","label":"Fees","value":"-1.5","refs":["C1"]}],"events":[{"id":"I1","tag":"D","ms":0,"side":"SELL","qty":2,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":199,"ask":201,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":198,"ask":200,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":2,"px":198,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":194,"ask":196,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":193,"ask":195,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":194,"ask":196,"kind":"quote"},{"id":"Q4","tag":"B","ms":1500,"bid":194,"ask":196,"kind":"quote"},{"id":"F3","tag":"X","ms":1500,"px":196,"qty":1,"kind":"exit"},{"id":"Q3","tag":"B","ms":2000,"bid":192,"ask":194,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":194,"kind":"exit"},{"id":"C1","tag":"C","ms":2100,"cost":"1.5","kind":"fee"}],"duplicates":[],"net":"4.5","side":"SELL","opened":2,"closed":2,"unmatched":0,"proof":["F1","F3","F2","C1"],"status":"VERIFIED","issue":"","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"1","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":1500,"value":"5","id":"Q4","arrival":false},{"ms":2000,"value":"7","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 7 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"charges","text":"Closed result 4.5 tick-lots. Direction-adjusted midpoint change 12 tick-lots.","focus":"Match the round-trip charge to the fee statement before releasing a net number.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q4","F3","Q3","F2","C1"]},"review":[{"round":1,"verdict":"accept","reason":"Independent postings agree","lens":"charges"}],"source":"95d2b42b853e02c8828879741b6c2518a0f0bdbdc1c9e50e1db8cc168e7f4c11"},{"id":"TR-05","title":"Half the position","question":"Is the remaining position closed or marked?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":2},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":2,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103}],"fact":{"rows":[],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":2,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":2,"px":104,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103,"kind":"exit"}],"duplicates":[],"net":null,"side":"BUY","opened":2,"closed":1,"unmatched":1,"proof":[],"status":"PENDING","issue":"Unmatched quantity. Request closing fills and a position statement","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"3","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"4","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 4 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"position","text":"Unmatched quantity. Request closing fills and a position statement. Final net withheld.","focus":"Compare unmatched quantity with a position statement. A mark is insufficient for a realized close.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q3","F2"]},"review":[{"round":1,"verdict":"accept","reason":"Correctly withheld","lens":"position"}],"source":"c65ca7f96f05b5621baf19ae615ced184006f55ec823781fd82e61053cc58d8d"},{"id":"TR-06","title":"Fee file outstanding","question":"Can we publish net profit before fees?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103}],"fact":{"rows":[],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103,"kind":"exit"}],"duplicates":[],"net":null,"side":"BUY","opened":1,"closed":1,"unmatched":0,"proof":[],"status":"PENDING","issue":"Missing fee statement. Request the total charge","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"3","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"4","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 4 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"charges","text":"Missing fee statement. Request the total charge. Final net withheld.","focus":"Match the round-trip charge to the fee statement before releasing a net number.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q3","F2"]},"review":[{"round":1,"verdict":"accept","reason":"Correctly withheld","lens":"charges"}],"source":"7c6272062a9c9ad9535e15939a10f0f58dc02e032381f8654d64260778d5ea5e"},{"id":"TR-07","title":"Retransmitted closing fill","question":"Did duplicate messages change our net?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":109,"ask":111},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":109},{"id":"C1","tag":"C","ms":2100,"cost":"1"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":109}],"fact":{"rows":[{"key":"move","label":"Midpoint move","value":"10","refs":["I1","Q1","Q3","F2"]},{"key":"drift","label":"Before arrival","value":"-3","refs":["I1","Q1","A1","Q2","F1"]},{"key":"entry","label":"Entry vs arrival","value":"-1","refs":["A1","Q2","F1"]},{"key":"exit","label":"Exit vs midpoint","value":"-1","refs":["Q3","F2"]},{"key":"fees","label":"Fees","value":"-1","refs":["C1"]}],"events":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1,"kind":"intent"},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101,"kind":"quote"},{"id":"A1","tag":"A","ms":80,"kind":"arrival"},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104,"kind":"quote"},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104,"kind":"entry"},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106,"kind":"quote"},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107,"kind":"quote"},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106,"kind":"quote"},{"id":"Q3","tag":"B","ms":2000,"bid":109,"ask":111,"kind":"quote"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":109,"kind":"exit"},{"id":"C1","tag":"C","ms":2100,"cost":"1","kind":"fee"}],"duplicates":["F2"],"net":"4","side":"BUY","opened":1,"closed":1,"unmatched":0,"proof":["F1","F2","C1"],"status":"VERIFIED","issue":"","signal":{"curve":[{"ms":0,"value":"0","id":"Q1","arrival":false},{"ms":80,"value":"3","id":"Q2","arrival":true},{"ms":250,"value":"5","id":"V1","arrival":false},{"ms":500,"value":"6","id":"V2","arrival":false},{"ms":1000,"value":"5","id":"V3","arrival":false},{"ms":2000,"value":"10","id":"Q3","arrival":false}],"choice":"endpoint","text":"The last observed signed move was 10 ticks at 2000 ms (Q3).","fallback":false}},"note":{"lens":"integrity","text":"Closed result 4 tick-lots. Direction-adjusted midpoint change 10 tick-lots. Ignored exact repeats of F2.","focus":"Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.","references":["I1","Q1","A1","Q2","F1","V1","V2","V3","Q3","F2","C1"]},"review":[{"round":1,"verdict":"accept","reason":"Independent postings agree","lens":"integrity"}],"source":"882b7c932bdcf7076f83c95d6ec296ebd243e7247c6da71ce4cbcf4ea9e44893"},{"id":"TR-08","title":"Conflicting confirmations","question":"Which conflicting fill should we trust?","raw":[{"id":"I1","tag":"D","ms":0,"side":"BUY","qty":1},{"id":"Q1","tag":"B","ms":0,"bid":99,"ask":101},{"id":"A1","tag":"A","ms":80},{"id":"Q2","tag":"B","ms":80,"bid":102,"ask":104},{"id":"F1","tag":"E","ms":80,"qty":1,"px":104},{"id":"V1","tag":"B","ms":250,"bid":104,"ask":106},{"id":"V2","tag":"B","ms":500,"bid":105,"ask":107},{"id":"V3","tag":"B","ms":1000,"bid":104,"ask":106},{"id":"Q3","tag":"B","ms":2000,"bid":103,"ask":105},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":103},{"id":"C1","tag":"C","ms":2100,"cost":"1"},{"id":"F2","tag":"X","ms":2000,"qty":1,"px":105}],"fact":{"status":"HOLD","issue":"Conflicting duplicate F2","net":null,"rows":[],"events":[],"duplicates":[],"unmatched":null,"proof":[],"signal":{"curve":[],"choice":"missing","text":"The event set is quarantined. Withhold the price path.","fallback":false}},"note":{"lens":"integrity","text":"Conflicting duplicate F2. Final net withheld.","focus":"Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.","references":[]},"review":[{"round":1,"verdict":"accept","reason":"Quarantined evidence","lens":"integrity"}],"source":"5092f6c7842b4e3ab7bd690c604b2109f6a4a8fcbf1cbb23e244b175f49b476f"}],"closed":4,"net":"4.5"}</script>
+<script>
+const report=JSON.parse(document.getElementById('packet').textContent)
+const el=id=>document.getElementById(id)
+const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
+const signed=x=>x===null?'—':(Number(x)>0?'+':'')+x
+const color=x=>Number(x)>0?'positive':Number(x)<0?'negative':''
+const pill=s=>'<span class="pill '+s+'">'+s+'</span>'
+const cases=report.cases
+el('priority').textContent='Desk priority · '+report.priority.instruction+'  '+report.priority.cases.join(', ')
+el('print').onclick=()=>window.print()
+el('session').textContent=report.session+'  /  '+report.instrument+'  /  Synthetic data'
+el('engine').textContent=report.engine+' review · v'+report.version
+const metrics=[
+ ['Closed subtotal',signed(report.net),'tick-lots · included cases',color(report.net)],
+ ['Included',report.closed+' / '+cases.length,'closed with known fees',''],
+ ['Limited',cases.filter(x=>x.fact.status==='LIMITED').length,'partial attribution',''],
+ ['Excluded',cases.length-report.closed,'pending or on hold','']]
+el('summary').innerHTML=metrics.map(([name,value,sub,c])=>'<div class="metric"><div class="cap">'+name+'</div><strong class="'+c+'">'+value+'</strong><small>'+sub+'</small></div>').join('')
+let selected=cases[0]
+function drawQueue(){
+ const status=el('filter').value
+ const list=cases.filter(c=>!status||c.fact.status===status)
+ el('detail').hidden=!list.length
+ if(!list.length){ el('orders').innerHTML='<p class="detail">No matching cases.</p>';return }
+ if(!list.includes(selected))selected=list[0]
+ el('orders').replaceChildren()
+ list.forEach(c=>{
+   const b=document.createElement('button')
+   b.className='order'
+   b.setAttribute('aria-pressed',String(c===selected))
+   b.innerHTML='<span class="row"><code>'+esc(c.id)+'</code>'+pill(c.fact.status)+'<span class="value '+color(c.fact.net)+'">'+signed(c.fact.net)+'</span></span><b>'+esc(c.title)+'</b>'
+   b.onclick=()=>{selected=c;drawQueue();el('orders').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+   el('orders').append(b)
+ })
+ drawCase(selected)
+}
+function highlight(refs,label,button){
+ el('sources').textContent=label+' · '+refs.join(' / ')
+ for(const tr of el('timeline').rows)tr.classList.toggle('hit',refs.includes(tr.cells[0].textContent))
+ for(const btn of el('waterfall').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn===button))
+}
+function drawCase(c){
+ const f=c.fact
+ el('identity').innerHTML='<div class="cap">'+esc(c.id)+' &nbsp; / &nbsp; '+(f.side||'Check source')+'</div>'+pill(f.status)
+ el('headline').textContent=c.title
+ el('question').textContent=c.question
+ el('signal').textContent=f.signal.text
+ el('path').replaceChildren()
+ for(const p of f.signal.curve){
+   const sample=document.createElement('div')
+   sample.style.cssText='background:#f3f7f6;border-radius:6px;padding:8px 12px;min-width:72px'
+   sample.innerHTML='<small>'+p.ms+' ms</small><br><b class="'+color(p.value)+'">'+signed(p.value)+'</b> <code>'+esc(p.id)+'</code>'
+   el('path').append(sample)
+ }
+ el('answer').textContent=c.note.text
+ el('focus').textContent=c.note.focus
+ el('reviewed').textContent='Reviewer · '+c.review[c.review.length-1].reason
+ el('lineage').replaceChildren()
+ for(const s of ['Signal observation · '+f.signal.choice, 'Analyst lens · '+c.note.lens,...c.review.map(r=>'Review '+r.round+' · '+r.verdict+' · '+r.reason),
+ ...Object.keys(report.mapping).map(k=>k+'  /  '+report.legend[k]+' → '+report.mapping[k]),
+ 'Case fingerprint · '+c.source,'Program fingerprint · '+report.program]){
+   const p=document.createElement('p');p.textContent=s;el('lineage').append(p)
+ }
+ el('timeline').replaceChildren()
+ for(const e of [...c.raw].sort((a,b)=>a.ms-b.ms)){
+   const tr=document.createElement('tr')
+   const msg=Object.entries(e).filter(([k])=>!['ms','id','tag'].includes(k)).map(([k,v])=>k+' '+String(v)).join(' · ')
+   for(const x of [e.id,e.ms,report.mapping[e.tag]||'unknown',msg||'—']){
+    const td=document.createElement('td');td.textContent=x;tr.append(td)
+   }
+   el('timeline').append(tr)
+ }
+ el('sources').textContent=f.unmatched===null?'No verified position':f.opened+' opened / '+f.closed+' closed / '+f.unmatched+' unmatched'
+ el('waterfall').replaceChildren()
+ el('guidance').textContent='Select a component to trace the highlighted event records.'
+ if(!f.rows.length){
+    const alert=document.createElement('div')
+    alert.className='alert'
+    alert.textContent=(f.net===null?'Net withheld':'Cash only · '+signed(f.net))+' — '+f.issue
+    el('waterfall').append(alert)
+    el('guidance').textContent='Resolve the evidence request before expanding the claim.'
+    return
+ }
+ let level=0
+ const all=f.rows.map(r=>{const start=level;level+=Number(r.value);return {...r,start,end:level}})
+ all.push({label:'Net result',start:0,end:Number(f.net),value:f.net,refs:f.proof,total:true})
+ const low=Math.min(0,...all.map(r=>r.end)),high=Math.max(0,...all.map(r=>r.end))
+ const pos=v=>4+92*(v-low)/(high-low||1)
+ for(const row of all){
+   const btn=document.createElement('button')
+   btn.className='water'
+   btn.setAttribute('aria-pressed','false')
+   const left=pos(Math.min(row.start,row.end)),width=Math.abs(pos(row.end)-pos(row.start))
+   btn.innerHTML='<span>'+esc(row.label)+'</span><span class="track" aria-hidden="true"><span class="zero" style="left:'+pos(0)+'%"></span><span class="bar '+(row.total?'total':row.end<row.start?'down':'')+'" style="left:'+left+'%;width:'+width+'%"></span>'+(row.total?'':'<span class="connector" style="left:'+pos(row.end)+'%"></span>')+'</span><span class="value">'+signed(row.value)+'</span>'
+   btn.onclick=()=>highlight(row.refs,row.label,btn)
+   el('waterfall').append(btn)
+ }
+}
+el('filter').onchange=drawQueue
+drawQueue()
+</script>
+</body>
+</html>

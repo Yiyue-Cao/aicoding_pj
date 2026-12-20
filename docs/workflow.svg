@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 725" role="img" aria-label="TickTrace team roles and handoffs from a client question through owner review and acceptance">
+<defs>
+<marker id="flow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#547780"/></marker>
+<marker id="loop" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#ab4e26"/></marker>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="12" y="10" width="423" height="76" rx="10" fill="#edf2f4"/>
+<text x="28" y="40" fill="#203d43" font-size="20" font-weight="700" text-anchor="start">Client request</text>
+<text x="28" y="66" fill="#415961" font-size="16.5" font-weight="400" text-anchor="start">Question, event legend and trade records</text>
+<rect x="553" y="10" width="432" height="76" rx="10" fill="#fff0de"/>
+<text x="569" y="40" fill="#873b19" font-size="20" font-weight="700" text-anchor="start">Owner policy</text>
+<text x="569" y="66" fill="#7c4527" font-size="16.5" font-weight="400" text-anchor="start">Clock, fee scope and evidence rules</text>
+<rect x="12" y="127" width="423" height="76" rx="10" fill="#e3f5ee"/>
+<text x="28" y="157" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">01   Evidence mapper</text>
+<text x="28" y="183" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Maps event labels or flags ambiguity</text>
+<rect x="553" y="127" width="432" height="76" rx="10" fill="#153b43"/>
+<text x="569" y="157" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Controller   /   Python</text>
+<text x="569" y="183" fill="#d2edeb" font-size="16.5" font-weight="400" text-anchor="start">Validate, deduplicate and reconcile cash</text>
+<rect x="553" y="252" width="432" height="76" rx="10" fill="#e3f5ee"/>
+<text x="569" y="282" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">02   Signal analyst</text>
+<text x="569" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Selects a supported price observation</text>
+<rect x="12" y="252" width="423" height="76" rx="10" fill="#e3f5ee"/>
+<text x="28" y="282" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">03   Execution analyst</text>
+<text x="28" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Answers the question with cited facts</text>
+<rect x="12" y="380" width="423" height="76" rx="10" fill="#e3f5ee"/>
+<text x="28" y="410" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">04   Independent reviewer</text>
+<text x="28" y="436" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Accepts, requests repair or blocks</text>
+<rect x="553" y="380" width="432" height="76" rx="10" fill="#153b43"/>
+<text x="569" y="410" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Release checks   /   Python</text>
+<text x="569" y="436" fill="#d2edeb" font-size="16.5" font-weight="400" text-anchor="start">Restrict claims and recompute subtotal</text>
+<rect x="553" y="514" width="432" height="76" rx="10" fill="#e3f5ee"/>
+<text x="569" y="544" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">05   Report editor</text>
+<text x="569" y="570" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Selects the first issue for the desk</text>
+<rect x="12" y="514" width="423" height="76" rx="10" fill="#fff0de"/>
+<text x="28" y="544" fill="#873b19" font-size="20" font-weight="700" text-anchor="start">Owner review</text>
+<text x="28" y="570" fill="#7c4527" font-size="16.5" font-weight="400" text-anchor="start">Inspect exceptions and sign a version</text>
+<rect x="12" y="636" width="423" height="76" rx="10" fill="#edf2f4"/>
+<text x="28" y="666" fill="#203d43" font-size="20" font-weight="700" text-anchor="start">Customer acceptance</text>
+<text x="28" y="692" fill="#415961" font-size="16.5" font-weight="400" text-anchor="start">Reproduce cash and trace disputed fills</text>
+<rect x="553" y="636" width="432" height="76" rx="10" fill="#153b43"/>
+<text x="569" y="666" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Persistent state   /   Python</text>
+<text x="569" y="692" fill="#d2edeb" font-size="16.5" font-weight="400" text-anchor="start">Save each stage and reuse verified cases</text>
+<path d="M220 86 V125" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M764 86 V125" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M435 165 H550" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M762 203 V250" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M553 289 H438" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M126 328 V378" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M435 419 H550" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M761 456 V512" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M553 551 H438" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M220 590 V634" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<path d="M342 380 V331" fill="none" stroke="#ab4e26" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#loop)"/>
+<path d="M761 590 V634" fill="none" stroke="#547780" stroke-width="2.4"  marker-end="url(#flow)"/>
+<text x="352" y="360" fill="#a34b27" font-size="15" font-weight="600" text-anchor="start">Repair ≤ 2</text>
+<text x="138" y="358" fill="#17383d" font-size="15" font-weight="400" text-anchor="start">Draft</text>
+<text x="775" y="232" fill="#17383d" font-size="15" font-weight="400" text-anchor="start">Exact samples</text>
+<text x="775" y="489" fill="#17383d" font-size="15" font-weight="400" text-anchor="start">Reviewed set</text>
+<text x="239" y="618" fill="#17383d" font-size="15" font-weight="400" text-anchor="start">Approval</text>
+<text x="775" y="619" fill="#17383d" font-size="15" font-weight="400" text-anchor="start">Archive</text>
+</g></svg>
