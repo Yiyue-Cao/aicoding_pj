@@ -1,5 +1,6 @@
 """Map semantics, verify payload structure and request targeted path calculations."""
 from decimal import Decimal
+import re
 from .agents import map_labels, corpus
 from .board import pick, step
 from .ledger import number
@@ -8,7 +9,8 @@ from .specialists import path_evidence
 SHAPES = dict(intent=["qty","side"],quote=["ask","bid"],entry=["px","qty"],exit=["px","qty"],
               arrival=[],fee=["cost"],touch=["price"])
 PROBES = dict(quantity="Check positive whole-lot sizes",book="Check bid and ask ordering",
-              identity="Count repeated keys by case",owner="Defer semantic ambiguity")
+              identity="Count repeated keys by case",timestamp="Validate common venue timestamps",
+              cost="Validate fee decimals",price="Validate observed touch price without inferring fills")
 PATH = dict(peak="Measure the retreat from the observed peak",span="Measure the range over observed samples",
             coverage="Identify exact first and last timestamps",no_data="Record a coverage gap")
 
@@ -22,14 +24,19 @@ def mapping(board, packet):
         records[k] = events
         shapes = sorted(set(tuple(sorted(set(r)-{"id","ms","tag"})) for _,r in events))
         options = [name for name,shape in SHAPES.items() if not shapes or tuple(shape) in shapes]+["unknown"]
-        possible = ["identity","owner"]
+        possible = ["identity","timestamp"]
+        if any("price" in f for f in shapes):
+            possible.append("price")
+        if any("cost" in f for f in shapes):
+            possible.append("cost")
         if any("qty" in f for f in shapes):
             possible.append("quantity")
         if any("bid" in f for f in shapes):
             possible.append("book")
-        jobs[k] = dict(description=desc,payload=shapes,choices=options,tools=possible)
+        jobs[k] = dict(description=desc,common_fields=["id","ms","tag"],extra_fields=shapes,
+                       source_clock="venue_ms",choices=options,tools=possible)
         g = guesses[k] if guesses[k] in options else "unknown"
-        tool = "owner" if g=="unknown" else possible[-1] if len(possible)>2 else "identity"
+        tool = possible[-1] if g!="unknown" else "identity"
         default[k] = pick(g,tool,"Resolve the label with the owner." if g=="unknown" else
                           "Treat this field as "+g+" and validate it against its records.")
     plans = board.ask("mapper", jobs, PROBES, default)
@@ -42,12 +49,18 @@ def mapping(board, packet):
         elif tool=="quantity":
             bad=sum(type(e.get("qty"))!=int or e["qty"]<=0 for _,e in events)
             result=f"{bad} invalid sizes"
-        elif tool=="owner":
-            result="Owner clarification required"
+        elif tool in ("timestamp","price","cost"):
+            field = "ms" if tool=="timestamp" else tool
+            def ok(v):
+                if field=="cost":
+                    return isinstance(v,str) and re.fullmatch(r"[0-9]{1,9}(?:[.][0-9]{1,4})?",v)
+                return type(v)==int and (v>=0 if field=="ms" else v>0)
+            bad=sum(not ok(e.get(field)) for _,e in events)
+            result=f"{bad} invalid {field} values"
         else:
             repeated=len(events)-len({(i,str(e.get("id"))) for i,e in events})
             result=f"{repeated} repeated keys, subject to case checks"
-        tags[k] = "unknown" if tool=="owner" else p["choice"]
+        tags[k] = p["choice"]
         checks[k]=dict(p,result=result,mapped=tags[k])
     return tags,scores,checks
 
