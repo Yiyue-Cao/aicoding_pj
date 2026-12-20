@@ -1,0 +1,76 @@
+{
+  "session": "BROKER-B",
+  "instrument": "SIM-FUT",
+  "labels": {
+    "D": "Desk sends a trading decision",
+    "B": "Venue best bid and ask snapshot",
+    "A": "Order arrives at the exchange",
+    "E": "Opening fill confirmed",
+    "X": "Closing execution confirmation",
+    "C": "Aggregate brokerage levy",
+    "T": "Limit price touched without execution evidence"
+  },
+  "cases": [
+    {
+      "id": "TR-01",
+      "title": "The missing six ticks",
+      "question": "Would a faster network have saved the loss?",
+      "clock": "venue_ms",
+      "events": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        }
+      ]
+    }
+  ]
+}\n
