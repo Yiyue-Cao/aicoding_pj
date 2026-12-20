@@ -31,7 +31,7 @@ def assemble():
         d=Path(tmp)
         replay=execute(packet,d/"replay","replay")
         replay_and_check(replay,model)
-        trace=[json.loads(s) for s in (ROOT/"evidence/model-run.jsonl").read_text().splitlines()]
+        trace=[json.loads(s) for s in (ROOT/"evidence/model-run.jsonl").read_text(encoding="utf8").splitlines()]
         if trace[-1]["bundle"]!=digest(model):
             raise ValueError("Unexpected model artifact")
         local=execute(packet,d/"local")

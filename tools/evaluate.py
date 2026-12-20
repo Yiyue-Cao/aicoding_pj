@@ -7,13 +7,13 @@ from ticktrace.ledger import assess
 
 def evaluate():
     source = ROOT/"examples"
-    control = json.loads((source/"session.json").read_text())
-    other = json.loads((source/"alternate.json").read_text())
+    control = json.loads((source/"session.json").read_text(encoding="utf8"))
+    other = json.loads((source/"alternate.json").read_text(encoding="utf8"))
     expected = dict(zip("DBAEXCT","intent quote arrival entry exit fee touch".split()))
     examples = dict(control["labels"], negative="Unspecified record", broker_b=other["labels"]["C"])
     expected.update(negative="unknown", broker_b="fee")
     report = {}
-    for v, bank in [("baseline",json.loads((ROOT/"evidence/mapper-v1.json").read_text())),
+    for v, bank in [("baseline",json.loads((ROOT/"evidence/mapper-v1.json").read_text(encoding="utf8"))),
                     ("candidate",corpus("mapper"))]:
         result, _ = map_labels(examples,"local",bank)
         mapping, _ = map_labels(other["labels"],"local",bank)

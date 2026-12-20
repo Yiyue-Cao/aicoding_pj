@@ -33,7 +33,7 @@ def main():
     check(set(files)==set(("ledger.csv","index.html","memo.md","packet.json","review.json"))
           and all(hashlib.sha256((folder/k).read_bytes()).hexdigest()==v for k,v in files.items()),
           "five model artifacts match their recorded digests")
-    events = [json.loads(line) for line in (ROOT/"evidence/model-run.jsonl").read_text().splitlines()]
+    events = [json.loads(line) for line in (ROOT/"evidence/model-run.jsonl").read_text(encoding="utf8").splitlines()]
     check(events[-1]["bundle"]==digest(model) and model["engine"]=="codex" and
           model["program"]==fingerprint(), "recorded model trace and program")
     packet = read(ROOT/"examples/session.json")

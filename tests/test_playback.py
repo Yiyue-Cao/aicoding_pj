@@ -35,7 +35,7 @@ class ReplayTests(unittest.TestCase):
 
     def test_rejected_early_pilot(self):
         import json
-        pilot=[json.loads(row) for row in (ROOT/"evidence/mapper-pilot.jsonl").read_text().splitlines()]
+        pilot=[json.loads(row) for row in (ROOT/"evidence/mapper-pilot.jsonl").read_text(encoding="utf8").splitlines()]
         self.assertEqual(pilot[1]["checks"]["A"]["mapped"],"unknown")
         self.assertEqual(set(pilot[2]["computed"].values()),{"HOLD"})
         result=execute(self.packet,self.out,"replay")

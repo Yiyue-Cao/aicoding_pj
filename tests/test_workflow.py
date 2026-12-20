@@ -44,7 +44,7 @@ class SessionTests(unittest.TestCase):
 
     def test_no_double_count_in_ledger(self):
         r = self.product()
-        with (self.dir/"ledger.csv").open() as f:
+        with (self.dir/"ledger.csv").open(encoding="utf8") as f:
             total = sum(Decimal(row["net_tick_lots"] or "0") for row in csv.DictReader(f))
         self.assertEqual(total,Decimal(r["net"]))
 
@@ -99,7 +99,7 @@ class SessionTests(unittest.TestCase):
     def test_script_is_escaped(self):
         self.packet["cases"][0]["question"]="</script><script>alert(1)</script>"
         self.product()
-        self.assertNotIn("<script>alert",(self.dir/"index.html").read_text())
+        self.assertNotIn("<script>alert",(self.dir/"index.html").read_text(encoding="utf8"))
 
     def test_timing_and_selection(self):
         r = self.product()

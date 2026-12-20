@@ -43,6 +43,6 @@ test_slot_uniqueness (test_workflow.SessionTests) ... ok
 test_timing_and_selection (test_workflow.SessionTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.749s
+Ran 43 tests in 0.944s
 
 OK

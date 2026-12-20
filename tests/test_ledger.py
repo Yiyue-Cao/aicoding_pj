@@ -66,7 +66,7 @@ class LedgerTests(unittest.TestCase):
         from tools.fixtures import ROOT
         import json
         for name in ["session","alternate","late"]:
-            data = json.loads((ROOT/"examples"/(name+".json")).read_text())
+            data = json.loads((ROOT/"examples"/(name+".json")).read_text(encoding="utf8"))
             self.assertTrue(data["cases"])
             if name=="session":
                 self.assertEqual(data, sample())
