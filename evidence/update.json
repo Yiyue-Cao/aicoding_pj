@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "correct": 8,
+    "total": 9,
+    "decisions": {
+      "D": "intent",
+      "B": "quote",
+      "A": "arrival",
+      "E": "entry",
+      "X": "exit",
+      "C": "fee",
+      "T": "touch",
+      "negative": "unknown",
+      "broker_b": "unknown"
+    },
+    "broker_b_status": "HOLD",
+    "broker_b_net": null,
+    "original": [
+      "-2",
+      "-2",
+      null,
+      "4.5",
+      null,
+      null,
+      "4",
+      null
+    ]
+  },
+  "candidate": {
+    "correct": 9,
+    "total": 9,
+    "decisions": {
+      "D": "intent",
+      "B": "quote",
+      "A": "arrival",
+      "E": "entry",
+      "X": "exit",
+      "C": "fee",
+      "T": "touch",
+      "negative": "unknown",
+      "broker_b": "fee"
+    },
+    "broker_b_status": "VERIFIED",
+    "broker_b_net": "-2",
+    "original": [
+      "-2",
+      "-2",
+      null,
+      "4.5",
+      null,
+      null,
+      "4",
+      null
+    ]
+  }
+}

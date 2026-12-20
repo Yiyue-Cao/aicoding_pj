@@ -1,0 +1,31 @@
+{
+  "intent": [
+    "desk trading decision intent signal",
+    "new trade instruction buy sell"
+  ],
+  "quote": [
+    "venue best bid and ask snapshot",
+    "market book quotes"
+  ],
+  "arrival": [
+    "order arrives at exchange venue",
+    "gateway order receipt acknowledgement"
+  ],
+  "entry": [
+    "opening fill confirmed entry",
+    "executed entry leg"
+  ],
+  "exit": [
+    "closing execution confirmation exit",
+    "exit fill confirmed close"
+  ],
+  "fee": [
+    "total commission charged",
+    "round trip fees cost",
+    "brokerage levy aggregate charge"
+  ],
+  "touch": [
+    "limit price touched without execution evidence",
+    "quote touch only"
+  ]
+}

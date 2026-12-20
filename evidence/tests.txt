@@ -1,0 +1,34 @@
+test_backwards_compatibility (test_agents.RoleTests) ... ok
+test_peer_vetoes_bad_cash (test_agents.RoleTests) ... ok
+test_repair_unsupported_language (test_agents.RoleTests) ... ok
+test_retry_limit (test_agents.RoleTests) ... ok
+test_role_contract (test_agents.RoleTests) ... ok
+test_bad_fees (test_ledger.LedgerTests) ... ok
+test_cash_only (test_ledger.LedgerTests) ... ok
+test_close_touch_partial_and_fee (test_ledger.LedgerTests) ... ok
+test_distributed_packets (test_ledger.LedgerTests) ... ok
+test_duplicates (test_ledger.LedgerTests) ... ok
+test_exit_before_entry (test_ledger.LedgerTests) ... ok
+test_half_tick (test_ledger.LedgerTests) ... ok
+test_inverted_or_duplicate_book (test_ledger.LedgerTests) ... ok
+test_no_lookahead (test_ledger.LedgerTests) ... ok
+test_short_scale_out (test_ledger.LedgerTests) ... ok
+test_six_ticks (test_ledger.LedgerTests) ... ok
+test_untrusted_clock (test_ledger.LedgerTests) ... ok
+test_bad_model_path_cannot_create_data (test_workflow.SessionTests) ... ok
+test_corrupt_state (test_workflow.SessionTests) ... ok
+test_late_and_replayed_receipt (test_workflow.SessionTests) ... ok
+test_never_overwrite (test_workflow.SessionTests) ... ok
+test_no_double_count_in_ledger (test_workflow.SessionTests) ... ok
+test_only_unknown_input (test_workflow.SessionTests) ... ok
+test_reject_cross_session_and_deletion (test_workflow.SessionTests) ... ok
+test_resume_after_pause (test_workflow.SessionTests) ... ok
+test_review_bound_to_version (test_workflow.SessionTests) ... ok
+test_script_is_escaped (test_workflow.SessionTests) ... ok
+test_slot_uniqueness (test_workflow.SessionTests) ... ok
+test_timing_and_selection (test_workflow.SessionTests) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.234s
+
+OK

@@ -1,0 +1,2160 @@
+{
+  "priority": {
+    "action": "HOLD",
+    "instruction": "Inspect the quarantined records with the desk owner before relying on this session.",
+    "cases": [
+      "TR-08"
+    ],
+    "fallback": false
+  },
+  "session": "DEMO-01",
+  "instrument": "SIM-FUT",
+  "source": "b80ea9c5bfd8b1f152d0bfde2d736cc325dff7ae3801d16e88c7b82d7d6fe9bb",
+  "program": "5eafadc8b01ef8ee375f35ba0db8ac111be1c8e912a8fc9e7e5c3939e81a5dd0",
+  "version": "1.1",
+  "engine": "codex",
+  "legend": {
+    "D": "Desk sends a trading decision",
+    "B": "Venue best bid and ask snapshot",
+    "A": "Order arrives at the exchange",
+    "E": "Opening fill confirmed",
+    "X": "Closing execution confirmation",
+    "C": "Total commission charged",
+    "T": "Limit price touched without execution evidence"
+  },
+  "mapping": {
+    "D": "intent",
+    "B": "quote",
+    "A": "arrival",
+    "E": "entry",
+    "X": "exit",
+    "C": "fee",
+    "T": "touch"
+  },
+  "diagnostics": {
+    "D": {
+      "nearest": "intent",
+      "similarity": 0.6324,
+      "gap": 0.6324
+    },
+    "B": {
+      "nearest": "quote",
+      "similarity": 1.0,
+      "gap": 0.8322
+    },
+    "A": {
+      "nearest": "arrival",
+      "similarity": 0.886,
+      "gap": 0.886
+    },
+    "E": {
+      "nearest": "entry",
+      "similarity": 0.8768,
+      "gap": 0.3496
+    },
+    "X": {
+      "nearest": "exit",
+      "similarity": 0.886,
+      "gap": 0.6966
+    },
+    "C": {
+      "nearest": "fee",
+      "similarity": 1.0,
+      "gap": 1.0
+    },
+    "T": {
+      "nearest": "touch",
+      "similarity": 1.0,
+      "gap": 0.8322
+    }
+  },
+  "cases": [
+    {
+      "id": "TR-01",
+      "title": "The missing six ticks",
+      "question": "Would a faster network have saved the loss?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        }
+      ],
+      "fact": {
+        "rows": [
+          {
+            "key": "move",
+            "label": "Midpoint move",
+            "value": "4",
+            "refs": [
+              "I1",
+              "Q1",
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "drift",
+            "label": "Before arrival",
+            "value": "-3",
+            "refs": [
+              "I1",
+              "Q1",
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "entry",
+            "label": "Entry vs arrival",
+            "value": "-1",
+            "refs": [
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "exit",
+            "label": "Exit vs midpoint",
+            "value": "-1",
+            "refs": [
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "fees",
+            "label": "Fees",
+            "value": "-1",
+            "refs": [
+              "C1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 1,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 102,
+            "ask": 104,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 1,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 103,
+            "ask": 105,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 103,
+            "kind": "exit"
+          },
+          {
+            "id": "C1",
+            "tag": "C",
+            "ms": 2100,
+            "cost": "1",
+            "kind": "fee"
+          }
+        ],
+        "duplicates": [],
+        "net": "-2",
+        "side": "BUY",
+        "opened": 1,
+        "closed": 1,
+        "unmatched": 0,
+        "proof": [
+          "F1",
+          "F2",
+          "C1"
+        ],
+        "status": "VERIFIED",
+        "issue": "",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "3",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "4",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "arrival",
+          "text": "By order arrival the signed move was 3 ticks at 80 ms (Q2).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "timing",
+        "text": "Closed result -2 tick-lots. Direction-adjusted midpoint change 4 tick-lots.",
+        "focus": "A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "F2",
+          "C1"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "timing"
+        }
+      ],
+      "source": "1361c45f62081d99a53e8d3c5c2d41ddb735ba2725e8e514a3c6d97d122e1fb5"
+    },
+    {
+      "id": "TR-02",
+      "title": "Gap in the feed",
+      "question": "Can we separate arrival drift from entry price?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "Q4",
+          "tag": "B",
+          "ms": 81,
+          "bid": 101,
+          "ask": 103
+        }
+      ],
+      "fact": {
+        "rows": [
+          {
+            "key": "move",
+            "label": "Midpoint move",
+            "value": "4",
+            "refs": [
+              "I1",
+              "Q1",
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "combined",
+            "label": "Entry vs intent",
+            "value": "-4",
+            "refs": [
+              "I1",
+              "Q1",
+              "F1"
+            ]
+          },
+          {
+            "key": "exit",
+            "label": "Exit vs midpoint",
+            "value": "-1",
+            "refs": [
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "fees",
+            "label": "Fees",
+            "value": "-1",
+            "refs": [
+              "C1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 1,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 1,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "Q4",
+            "tag": "B",
+            "ms": 81,
+            "bid": 101,
+            "ask": 103,
+            "kind": "quote"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 103,
+            "ask": 105,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 103,
+            "kind": "exit"
+          },
+          {
+            "id": "C1",
+            "tag": "C",
+            "ms": 2100,
+            "cost": "1",
+            "kind": "fee"
+          }
+        ],
+        "duplicates": [],
+        "net": "-2",
+        "side": "BUY",
+        "opened": 1,
+        "closed": 1,
+        "unmatched": 0,
+        "proof": [
+          "F1",
+          "F2",
+          "C1"
+        ],
+        "status": "LIMITED",
+        "issue": "No matched arrival book. Keep the entry difference combined",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 81,
+              "value": "2",
+              "id": "Q4",
+              "arrival": false
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "4",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 4 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "timing",
+        "text": "Closed result -2 tick-lots. No matched arrival book. Keep the entry difference combined.",
+        "focus": "A move before arrival does not establish a saving from faster routing. Check synchronized gateway stamps.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "F1",
+          "Q4",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "F2",
+          "C1"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "timing"
+        }
+      ],
+      "source": "9bcc5df05fd2c1eeb315506d8f3a05f7c1cf717248ef4081ef568107ee95b712"
+    },
+    {
+      "id": "TR-03",
+      "title": "A touch without a receipt",
+      "question": "Did the quote touch prove a closing fill?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "T1",
+          "tag": "T",
+          "ms": 2000,
+          "price": 103
+        }
+      ],
+      "fact": {
+        "rows": [],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 1,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 102,
+            "ask": 104,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 1,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 103,
+            "ask": 105,
+            "kind": "quote"
+          },
+          {
+            "id": "T1",
+            "tag": "T",
+            "ms": 2000,
+            "price": 103,
+            "kind": "touch"
+          }
+        ],
+        "duplicates": [],
+        "net": null,
+        "side": "BUY",
+        "opened": 1,
+        "closed": 0,
+        "unmatched": 1,
+        "proof": [],
+        "status": "PENDING",
+        "issue": "Unmatched quantity. Request closing fills and a position statement",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "3",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "4",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 4 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "fill",
+        "text": "Unmatched quantity. Request closing fills and a position statement. Final net withheld.",
+        "focus": "A touch cannot establish a fill or queue position. Match the execution ID to a receipt.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "T1"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "fill"
+        }
+      ],
+      "source": "2ade20c516143d07096506b0a4fcf5d1a8df0587041aeede3b1d37e302000e0f"
+    },
+    {
+      "id": "TR-04",
+      "title": "Two exits on a short",
+      "question": "How much did we retain after fees?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "SELL",
+          "qty": 2
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 199,
+          "ask": 201
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 198,
+          "ask": 200
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 2,
+          "px": 198
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 193,
+          "ask": 195
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 192,
+          "ask": 194
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 194
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1.5"
+        },
+        {
+          "id": "Q4",
+          "tag": "B",
+          "ms": 1500,
+          "bid": 194,
+          "ask": 196
+        },
+        {
+          "id": "F3",
+          "tag": "X",
+          "ms": 1500,
+          "px": 196,
+          "qty": 1
+        }
+      ],
+      "fact": {
+        "rows": [
+          {
+            "key": "move",
+            "label": "Midpoint move",
+            "value": "12",
+            "refs": [
+              "I1",
+              "Q1",
+              "Q4",
+              "Q3",
+              "F3",
+              "F2"
+            ]
+          },
+          {
+            "key": "drift",
+            "label": "Before arrival",
+            "value": "-2",
+            "refs": [
+              "I1",
+              "Q1",
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "entry",
+            "label": "Entry vs arrival",
+            "value": "-2",
+            "refs": [
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "exit",
+            "label": "Exit vs midpoint",
+            "value": "-2",
+            "refs": [
+              "Q4",
+              "Q3",
+              "F3",
+              "F2"
+            ]
+          },
+          {
+            "key": "fees",
+            "label": "Fees",
+            "value": "-1.5",
+            "refs": [
+              "C1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "SELL",
+            "qty": 2,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 199,
+            "ask": 201,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 198,
+            "ask": 200,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 2,
+            "px": 198,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 194,
+            "ask": 196,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 193,
+            "ask": 195,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 194,
+            "ask": 196,
+            "kind": "quote"
+          },
+          {
+            "id": "Q4",
+            "tag": "B",
+            "ms": 1500,
+            "bid": 194,
+            "ask": 196,
+            "kind": "quote"
+          },
+          {
+            "id": "F3",
+            "tag": "X",
+            "ms": 1500,
+            "px": 196,
+            "qty": 1,
+            "kind": "exit"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 192,
+            "ask": 194,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 194,
+            "kind": "exit"
+          },
+          {
+            "id": "C1",
+            "tag": "C",
+            "ms": 2100,
+            "cost": "1.5",
+            "kind": "fee"
+          }
+        ],
+        "duplicates": [],
+        "net": "4.5",
+        "side": "SELL",
+        "opened": 2,
+        "closed": 2,
+        "unmatched": 0,
+        "proof": [
+          "F1",
+          "F3",
+          "F2",
+          "C1"
+        ],
+        "status": "VERIFIED",
+        "issue": "",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "1",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 1500,
+              "value": "5",
+              "id": "Q4",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "7",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 7 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "charges",
+        "text": "Closed result 4.5 tick-lots. Direction-adjusted midpoint change 12 tick-lots.",
+        "focus": "Match the round-trip charge to the fee statement before releasing a net number.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q4",
+          "F3",
+          "Q3",
+          "F2",
+          "C1"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "charges"
+        }
+      ],
+      "source": "95d2b42b853e02c8828879741b6c2518a0f0bdbdc1c9e50e1db8cc168e7f4c11"
+    },
+    {
+      "id": "TR-05",
+      "title": "Half the position",
+      "question": "Is the remaining position closed or marked?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 2
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 2,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        }
+      ],
+      "fact": {
+        "rows": [],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 2,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 102,
+            "ask": 104,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 2,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 103,
+            "ask": 105,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 103,
+            "kind": "exit"
+          }
+        ],
+        "duplicates": [],
+        "net": null,
+        "side": "BUY",
+        "opened": 2,
+        "closed": 1,
+        "unmatched": 1,
+        "proof": [],
+        "status": "PENDING",
+        "issue": "Unmatched quantity. Request closing fills and a position statement",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "3",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "4",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 4 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "position",
+        "text": "Unmatched quantity. Request closing fills and a position statement. Final net withheld.",
+        "focus": "Compare unmatched quantity with a position statement. A mark is insufficient for a realized close.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "F2"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "position"
+        }
+      ],
+      "source": "c65ca7f96f05b5621baf19ae615ced184006f55ec823781fd82e61053cc58d8d"
+    },
+    {
+      "id": "TR-06",
+      "title": "Fee file outstanding",
+      "question": "Can we publish net profit before fees?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        }
+      ],
+      "fact": {
+        "rows": [],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 1,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 102,
+            "ask": 104,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 1,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 103,
+            "ask": 105,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 103,
+            "kind": "exit"
+          }
+        ],
+        "duplicates": [],
+        "net": null,
+        "side": "BUY",
+        "opened": 1,
+        "closed": 1,
+        "unmatched": 0,
+        "proof": [],
+        "status": "PENDING",
+        "issue": "Missing fee statement. Request the total charge",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "3",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "4",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 4 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "charges",
+        "text": "Missing fee statement. Request the total charge. Final net withheld.",
+        "focus": "Match the round-trip charge to the fee statement before releasing a net number.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "F2"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "charges"
+        }
+      ],
+      "source": "7c6272062a9c9ad9535e15939a10f0f58dc02e032381f8654d64260778d5ea5e"
+    },
+    {
+      "id": "TR-07",
+      "title": "Retransmitted closing fill",
+      "question": "Did duplicate messages change our net?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 109,
+          "ask": 111
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 109
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 109
+        }
+      ],
+      "fact": {
+        "rows": [
+          {
+            "key": "move",
+            "label": "Midpoint move",
+            "value": "10",
+            "refs": [
+              "I1",
+              "Q1",
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "drift",
+            "label": "Before arrival",
+            "value": "-3",
+            "refs": [
+              "I1",
+              "Q1",
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "entry",
+            "label": "Entry vs arrival",
+            "value": "-1",
+            "refs": [
+              "A1",
+              "Q2",
+              "F1"
+            ]
+          },
+          {
+            "key": "exit",
+            "label": "Exit vs midpoint",
+            "value": "-1",
+            "refs": [
+              "Q3",
+              "F2"
+            ]
+          },
+          {
+            "key": "fees",
+            "label": "Fees",
+            "value": "-1",
+            "refs": [
+              "C1"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "id": "I1",
+            "tag": "D",
+            "ms": 0,
+            "side": "BUY",
+            "qty": 1,
+            "kind": "intent"
+          },
+          {
+            "id": "Q1",
+            "tag": "B",
+            "ms": 0,
+            "bid": 99,
+            "ask": 101,
+            "kind": "quote"
+          },
+          {
+            "id": "A1",
+            "tag": "A",
+            "ms": 80,
+            "kind": "arrival"
+          },
+          {
+            "id": "Q2",
+            "tag": "B",
+            "ms": 80,
+            "bid": 102,
+            "ask": 104,
+            "kind": "quote"
+          },
+          {
+            "id": "F1",
+            "tag": "E",
+            "ms": 80,
+            "qty": 1,
+            "px": 104,
+            "kind": "entry"
+          },
+          {
+            "id": "V1",
+            "tag": "B",
+            "ms": 250,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "V2",
+            "tag": "B",
+            "ms": 500,
+            "bid": 105,
+            "ask": 107,
+            "kind": "quote"
+          },
+          {
+            "id": "V3",
+            "tag": "B",
+            "ms": 1000,
+            "bid": 104,
+            "ask": 106,
+            "kind": "quote"
+          },
+          {
+            "id": "Q3",
+            "tag": "B",
+            "ms": 2000,
+            "bid": 109,
+            "ask": 111,
+            "kind": "quote"
+          },
+          {
+            "id": "F2",
+            "tag": "X",
+            "ms": 2000,
+            "qty": 1,
+            "px": 109,
+            "kind": "exit"
+          },
+          {
+            "id": "C1",
+            "tag": "C",
+            "ms": 2100,
+            "cost": "1",
+            "kind": "fee"
+          }
+        ],
+        "duplicates": [
+          "F2"
+        ],
+        "net": "4",
+        "side": "BUY",
+        "opened": 1,
+        "closed": 1,
+        "unmatched": 0,
+        "proof": [
+          "F1",
+          "F2",
+          "C1"
+        ],
+        "status": "VERIFIED",
+        "issue": "",
+        "signal": {
+          "curve": [
+            {
+              "ms": 0,
+              "value": "0",
+              "id": "Q1",
+              "arrival": false
+            },
+            {
+              "ms": 80,
+              "value": "3",
+              "id": "Q2",
+              "arrival": true
+            },
+            {
+              "ms": 250,
+              "value": "5",
+              "id": "V1",
+              "arrival": false
+            },
+            {
+              "ms": 500,
+              "value": "6",
+              "id": "V2",
+              "arrival": false
+            },
+            {
+              "ms": 1000,
+              "value": "5",
+              "id": "V3",
+              "arrival": false
+            },
+            {
+              "ms": 2000,
+              "value": "10",
+              "id": "Q3",
+              "arrival": false
+            }
+          ],
+          "choice": "endpoint",
+          "text": "The last observed signed move was 10 ticks at 2000 ms (Q3).",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "integrity",
+        "text": "Closed result 4 tick-lots. Direction-adjusted midpoint change 10 tick-lots. Ignored exact repeats of F2.",
+        "focus": "Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.",
+        "references": [
+          "I1",
+          "Q1",
+          "A1",
+          "Q2",
+          "F1",
+          "V1",
+          "V2",
+          "V3",
+          "Q3",
+          "F2",
+          "C1"
+        ]
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "integrity"
+        }
+      ],
+      "source": "882b7c932bdcf7076f83c95d6ec296ebd243e7247c6da71ce4cbcf4ea9e44893"
+    },
+    {
+      "id": "TR-08",
+      "title": "Conflicting confirmations",
+      "question": "Which conflicting fill should we trust?",
+      "raw": [
+        {
+          "id": "I1",
+          "tag": "D",
+          "ms": 0,
+          "side": "BUY",
+          "qty": 1
+        },
+        {
+          "id": "Q1",
+          "tag": "B",
+          "ms": 0,
+          "bid": 99,
+          "ask": 101
+        },
+        {
+          "id": "A1",
+          "tag": "A",
+          "ms": 80
+        },
+        {
+          "id": "Q2",
+          "tag": "B",
+          "ms": 80,
+          "bid": 102,
+          "ask": 104
+        },
+        {
+          "id": "F1",
+          "tag": "E",
+          "ms": 80,
+          "qty": 1,
+          "px": 104
+        },
+        {
+          "id": "V1",
+          "tag": "B",
+          "ms": 250,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "V2",
+          "tag": "B",
+          "ms": 500,
+          "bid": 105,
+          "ask": 107
+        },
+        {
+          "id": "V3",
+          "tag": "B",
+          "ms": 1000,
+          "bid": 104,
+          "ask": 106
+        },
+        {
+          "id": "Q3",
+          "tag": "B",
+          "ms": 2000,
+          "bid": 103,
+          "ask": 105
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 103
+        },
+        {
+          "id": "C1",
+          "tag": "C",
+          "ms": 2100,
+          "cost": "1"
+        },
+        {
+          "id": "F2",
+          "tag": "X",
+          "ms": 2000,
+          "qty": 1,
+          "px": 105
+        }
+      ],
+      "fact": {
+        "status": "HOLD",
+        "issue": "Conflicting duplicate F2",
+        "net": null,
+        "rows": [],
+        "events": [],
+        "duplicates": [],
+        "unmatched": null,
+        "proof": [],
+        "signal": {
+          "curve": [],
+          "choice": "missing",
+          "text": "The event set is quarantined. Withhold the price path.",
+          "fallback": false
+        }
+      },
+      "note": {
+        "lens": "integrity",
+        "text": "Conflicting duplicate F2. Final net withheld.",
+        "focus": "Check execution IDs before aggregating. Keep one exact copy and quarantine conflicting copies.",
+        "references": []
+      },
+      "review": [
+        {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Quarantined evidence",
+          "lens": "integrity"
+        }
+      ],
+      "source": "5092f6c7842b4e3ab7bd690c604b2109f6a4a8fcbf1cbb23e244b175f49b476f"
+    }
+  ],
+  "closed": 4,
+  "net": "4.5"
+}
