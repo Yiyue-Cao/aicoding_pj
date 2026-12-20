@@ -2,13 +2,15 @@
 
 **27E Yiyue Cao曹轶玥**
 
-[Project report](docs/TickTrace.pdf) · [Interactive review](reports/index.html) · [Customer memo](reports/memo.md) · [Role contracts](docs/design.md) · [GitHub repository](https://github.com/Yiyue-Cao/aicoding_pj)
+[Project report](TickTrace.pdf) · [Interactive review](reports/index.html) · [Customer memo](reports/memo.md) · [Role contracts](docs/design.md) · [GitHub repository](https://github.com/Yiyue-Cao/aicoding_pj)
 
 A futures desk buys one contract after a signal. Two seconds later the midpoint has risen four ticks, yet the account has lost two ticks. **Where did the six ticks go?**
 
 My project is a proposed post-trade review service for small quant teams. A desk supplies a question, a broker legend and an event packet after each session. Five roles return a reviewed execution breakdown, an exception queue and a machine-readable ledger. An owner decides which conclusions can be released. All data in this submission are synthetic.
 
 ## Start here
+
+The [PDF report](TickTrace.pdf) includes the workflow diagram. Open the [Markdown version](docs/TickTrace.md) for links that work after extraction, including the [design note](docs/design.md), [agent prompts and skills](roles/) and [session records](reports/packet.json).
 
 1. Double-click **[START_HERE.html](START_HERE.html)** after extraction. It runs offline in a browser with JavaScript. The three tabs show saved results. No Python, account or server is needed to view them.
 2. In **Codex replay**, press **Play** for **TR-03**. At turn 4 the reviewer asks for closing evidence. At turn 5 the analyst finds only a price touch. The reviewer accepts the narrower conclusion and the editor assigns the follow-up. The amount stays blank.
