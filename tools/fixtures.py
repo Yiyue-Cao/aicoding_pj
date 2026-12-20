@@ -25,6 +25,11 @@ def example(key, title, question, side="BUY", qty=1, start=100, arrived=103,
             event("F1", "E", 80, qty=qty, px=entry), book("Q3", 2000, end),
             event("F2", "X", 2000, qty=qty, px=exit_price),
             event("C1", "C", 2100, cost=cost)]
+    sign = 1 if side=="BUY" else -1
+    rows.extend(book("V"+str(j),ms,start+sign*ticks)
+                for j,(ms,ticks) in enumerate([(250,5),(500,6),(1000,5)],1))
+    # Keep the closing quote, fill and final charge at the end of the fixture.
+    rows = rows[:5] + rows[8:] + rows[5:8]
     return dict(id=key, title=title, question=question, clock="venue_ms", events=rows)
 
 

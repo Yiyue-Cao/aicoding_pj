@@ -1,11 +1,17 @@
 """Review by independent cash postings rather than the signal attribution formula."""
 from fractions import Fraction
+from .specialists import path_evidence
 from .agents import infer, LENSES, draft, CONFIG
 
 
 def challenge(case, tags, fact, note):
     if note["lens"] not in LENSES or note != draft(fact, note["lens"]):
         return "revise", "Unapproved language or inconsistent evidence links"
+    if "signal" in fact:
+        curve, options = path_evidence(fact)
+        signal = fact["signal"]
+        if signal["curve"]!=curve or options.get(signal["choice"])!=signal["text"]:
+            return "hold","Unsupported signal observation"
     if fact["status"] == "HOLD":
         return ("accept", "Quarantined evidence") if fact["net"] is None else ("hold", "Quarantined cash")
     balance = Fraction(0)

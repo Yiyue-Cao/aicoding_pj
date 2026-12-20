@@ -85,6 +85,7 @@ footer{padding:20px 0 34px;font-size:12px;color:var(--quiet)}
 <main>
 <div class="title row"><div><div class="cap" id="session"></div><h1>Execution review</h1></div><span id="engine" class="cap"></span></div>
 <div class="summary" id="summary"></div>
+<p id="priority" style="margin-top:14px;color:var(--quiet)"></p>
 <div class="workspace">
 <aside class="panel" id="queue"><div id="filters" class="row"><h2>Cases</h2><select aria-label="Filter cases" id="filter"><option value="">All cases</option><option>VERIFIED</option><option>LIMITED</option><option>PENDING</option><option>HOLD</option></select></div><div id="orders"></div></aside>
 <article id="detail" class="panel detail" aria-live="polite">
@@ -95,6 +96,10 @@ footer{padding:20px 0 34px;font-size:12px;color:var(--quiet)}
 <div id="waterfall"></div><small id="guidance"></small></section>
 <section class="hint"><div class="cap">Analyst note</div><p id="answer"></p><p id="focus"></p><div id="reviewed"></div></section>
 </div>
+<hr class="divider">
+<div class="row"><h2>Signal path</h2><small>Signed ticks per contract · first 2 seconds</small></div>
+<div id="path" class="row" style="justify-content:start;gap:6px;margin:10px 0"></div>
+<p id="signal" class="quiet"></p>
 <hr class="divider">
 <div class="row"><h2>Event trail</h2><small>Venue clock · milliseconds</small></div>
 <div id="sources"></div>
@@ -113,6 +118,7 @@ const signed=x=>x===null?'—':(Number(x)>0?'+':'')+x
 const color=x=>Number(x)>0?'positive':Number(x)<0?'negative':''
 const pill=s=>'<span class="pill '+s+'">'+s+'</span>'
 const cases=report.cases
+el('priority').textContent='Desk priority · '+report.priority.instruction+'  '+report.priority.cases.join(', ')
 el('print').onclick=()=>window.print()
 el('session').textContent=report.session+'  /  '+report.instrument+'  /  Synthetic data'
 el('engine').textContent=report.engine+' review · v'+report.version
@@ -150,11 +156,19 @@ function drawCase(c){
  el('identity').innerHTML='<div class="cap">'+esc(c.id)+' &nbsp; / &nbsp; '+(f.side||'Check source')+'</div>'+pill(f.status)
  el('headline').textContent=c.title
  el('question').textContent=c.question
+ el('signal').textContent=f.signal.text
+ el('path').replaceChildren()
+ for(const p of f.signal.curve){
+   const sample=document.createElement('div')
+   sample.style.cssText='background:#f3f7f6;border-radius:6px;padding:8px 12px;min-width:72px'
+   sample.innerHTML='<small>'+p.ms+' ms</small><br><b class="'+color(p.value)+'">'+signed(p.value)+'</b> <code>'+esc(p.id)+'</code>'
+   el('path').append(sample)
+ }
  el('answer').textContent=c.note.text
  el('focus').textContent=c.note.focus
  el('reviewed').textContent='Reviewer · '+c.review[c.review.length-1].reason
  el('lineage').replaceChildren()
- for(const s of ['Analyst lens · '+c.note.lens,...c.review.map(r=>'Review '+r.round+' · '+r.verdict+' · '+r.reason),
+ for(const s of ['Signal observation · '+f.signal.choice, 'Analyst lens · '+c.note.lens,...c.review.map(r=>'Review '+r.round+' · '+r.verdict+' · '+r.reason),
  ...Object.keys(report.mapping).map(k=>k+'  /  '+report.legend[k]+' → '+report.mapping[k]),
  'Case fingerprint · '+c.source,'Program fingerprint · '+report.program]){
    const p=document.createElement('p');p.textContent=s;el('lineage').append(p)

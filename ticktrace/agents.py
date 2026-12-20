@@ -99,7 +99,7 @@ def map_labels(labels, engine, samples=None):
 def propose(cases, facts, engine):
     if engine == "codex":
         items = {c["id"]:dict(question=c["question"], status=facts[c["id"]]["status"],
-                  finding=facts[c["id"]]["issue"], rows=facts[c["id"]]["rows"]) for c in cases}
+                  finding=facts[c["id"]]["issue"], path=facts[c["id"]].get("signal",{}), rows=facts[c["id"]]["rows"]) for c in cases}
         return infer("analyst", items, LENSES)
     data = corpus("analyst")
     result = {}

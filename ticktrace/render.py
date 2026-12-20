@@ -16,6 +16,7 @@ def render(report):
             f"Recognize {closed} of {count} lifecycles in the closed subtotal. "
             f"The subtotal in tick-lots is **{value}**. "
             "Keep unresolved evidence out of the subtotal. The owner reviews exceptions before release.", "",
+            report["priority"]["instruction"]+" Cases "+", ".join(report["priority"]["cases"])+".", "",
             "The benchmark uses the midpoint when the decision was recorded and the midpoint at each exit, "
             "weighted by quantity and signed for direction. One tick-lot is one price tick on one contract. "
             "No currency conversion or forecast of avoidable costs is implied.", ""]
@@ -26,11 +27,11 @@ def render(report):
         f, note = row["fact"], row["note"]
         title = re.sub(r"[^a-zA-Z0-9 .,?'-]"," ",row["title"])
         memo.extend(["## "+row["id"]+" · "+title,"",f["status"]+" · "+note["text"],"",
-                     note["focus"],""])
+                     f["signal"]["text"],"",note["focus"],""])
         if f["rows"]:
             memo.extend(["| Component | Tick-lots | Evidence |","|---|---:|---|"])
-        for item in f["rows"] or [None]:
-            line = [row["id"],f["status"],f["net"],f["unmatched"]]
+        for j,item in enumerate(f["rows"] or [None]):
+            line = [row["id"],f["status"],f["net"] if j==0 else None,f["unmatched"] if j==0 else None]
             if item:
                 refs = ", ".join(item["refs"])
                 memo.append(f'| {item["label"]} | {item["value"]} | {refs} |')

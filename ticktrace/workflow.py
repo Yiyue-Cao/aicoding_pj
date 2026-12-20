@@ -7,6 +7,7 @@ import re
 
 from .agents import CONFIG, ROOT, map_labels, propose, draft
 from .critic import review
+from .specialists import select_paths, edit
 from .ledger import assess, number, require
 
 
@@ -59,10 +60,11 @@ def validate_packet(packet):
 def execute(packet, out, engine="local", resume=False, pause=None):
     validate_packet(packet)
     require(engine in ("codex","local"),"Unknown engine")
+    program = fingerprint()
     out = Path(out)
     out.mkdir(parents=True,exist_ok=True)
     path = out/"state.json"
-    identity = digest([engine, fingerprint(), packet["session"], packet["instrument"], packet["labels"]])
+    identity = digest([engine, program, packet["session"], packet["instrument"], packet["labels"]])
     state = dict(identity=identity,revision=0,cases={},trace=[])
     if path.exists():
         require(resume,"Existing checkpoint. Use --resume or a fresh --out")
@@ -97,8 +99,8 @@ def execute(packet, out, engine="local", resume=False, pause=None):
         atomic(out/"trace.jsonl","".join(encode(row)+"\n" for row in state["trace"]))
 
     # A pending revision cannot be confused with an approved bundle.
-    save("resume" if resume else "start",packet=source,changed=changed,reused=reused)
     atomic(out/"CURRENT","IN_PROGRESS\n")
+    save("resume" if resume else "start",packet=source,changed=changed,reused=reused)
     if "tags" not in state:
         state["tags"],state["diagnostics"] = map_labels(packet["labels"],engine)
         save("map",tags=state["tags"])
@@ -113,6 +115,10 @@ def execute(packet, out, engine="local", resume=False, pause=None):
     if pause=="ledger":
         return None
     facts = {i:slots[i]["fact"] for i in ids}
+    unsampled = [c for c in cases if "signal" not in facts[c["id"]]]
+    if unsampled:
+        observations = select_paths(unsampled,facts,engine)
+        save("signal",observations=observations)
     missing = [c for c in cases if "draft" not in slots[c["id"]]]
     if missing:
         plans = propose(missing,facts,engine)
@@ -141,10 +147,15 @@ def execute(packet, out, engine="local", resume=False, pause=None):
         items.append(dict(id=i,title=c["title"],question=c["question"],raw=c["events"],
                           fact=fact,note=note,review=s["reviews"],source=s["hash"]))
     totals = [Decimal(item["fact"]["net"]) for item in items if item["fact"]["net"] is not None]
-    report = dict(session=packet["session"],instrument=packet["instrument"],source=source,
+    if state.get("edited") != digest(items):
+        state["priority"] = edit(items, engine)
+        state["edited"] = digest(items)
+        save("editor",priority=state["priority"])
+    report = dict(priority=state["priority"],session=packet["session"],instrument=packet["instrument"],source=source,
                   program=fingerprint(),version=CONFIG["version"],engine=engine,
                   legend=packet["labels"],mapping=tags,diagnostics=state["diagnostics"],cases=items,
                   closed=len(totals), net=number(sum(totals)) if totals else None)
+    require(report["program"]==program,"Program changed during run. Start fresh")
     bundle = digest(report)
     folder = out/"versions"/bundle
     folder.mkdir(parents=True,exist_ok=True)
