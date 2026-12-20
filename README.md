@@ -1,12 +1,12 @@
-# TickTrace
+# AI Coding Final project
 
-**Yiyue Cao** · Individual final project · AI Coding in Finance · Fudan FISF · Fall 2026
+**27E Yiyue Cao曹轶玥** 
 
 [Project report](docs/TickTrace.pdf) · [Interactive review](reports/index.html) · [Customer memo](reports/memo.md) · [Role contracts](docs/design.md) · [GitHub repository](https://github.com/Yiyue-Cao/aicoding_pj)
 
 A futures desk buys one contract after a signal. Two seconds later the midpoint has risen four ticks, yet the account has lost two ticks. **Where did the six ticks go?**
 
-TickTrace is a proposed post-trade review service for small quant teams. A desk supplies a question, a broker legend and an event packet after each session. Five roles return a reviewed execution breakdown, an exception queue and a machine-readable ledger. An owner decides which conclusions can be released. All data in this submission are synthetic.
+My project is a proposed post-trade review service for small quant teams. A desk supplies a question, a broker legend and an event packet after each session. Five roles return a reviewed execution breakdown, an exception queue and a machine-readable ledger. An owner decides which conclusions can be released. All data in this submission are synthetic.
 
 ## Start here
 
@@ -62,32 +62,4 @@ Each run folder includes a CURRENT pointer, an immutable-by-convention version d
 python3 run.py --out runs/demo --approve "Reviewer name" --bundle "ID printed by run.py"
 ```
 
-A reviewer veto blocks the acknowledgement. Correctly disclosed missing evidence can remain open. No approval has been entered on behalf of the owner.
 
-## What is in the submission
-
-| Location | Contents |
-|---|---|
-| [docs/TickTrace.pdf](docs/TickTrace.pdf) | Four-page English report with the company brief, workflow, case results and validation. [Print source](docs/project-report.html) uses the adjacent SVG. |
-| [docs/mandate.md](docs/mandate.md) and [docs/design.md](docs/design.md) | Initial acceptance criteria, full field dictionary, role permissions, handoffs, formulas and failure policy |
-| [config.json](config.json) and [roles](roles/) | Release, thresholds, time limit, revision budget, role prompts, procedures and example banks |
-| [examples](examples/) | Original eight cases, late update and alternate fee description. Rebuild the fictional inputs with `python3 -m tools.fixtures`. |
-| [run.py](run.py) and [ticktrace/workflow.py](ticktrace/workflow.py) | Entry point, controller, checkpoints, case invalidation, manifests and approval |
-| [ticktrace/agents.py](ticktrace/agents.py) and [specialists.py](ticktrace/specialists.py) | Local retrieval, constrained Codex calls, exact signed paths and editor priorities |
-| [ledger.py](ticktrace/ledger.py) and [critic.py](ticktrace/critic.py) | Decimal accounting and independent rational cash checks, claim limits and revision routing |
-| [render.py](ticktrace/render.py) and [web](web/) | Self-contained interactive dashboard, Markdown memo and CSV generation |
-| [reports](reports/) | Customer deliverables, frozen packet, structured decisions and artifact manifest. In the CSV, net and unmatched size occur once per case. Each subsequent row represents another component. |
-| [tests](tests/), [verify.py](verify.py) and [tools](tools/) | Automated tests, offline artifact verification, mapper comparison and recovery drill |
-| [evidence](evidence/) | Test log, both engine traces, old mapper examples, revision comparison and recovery record |
-
-## System design and verification
-
-![Annotated control flow](docs/workflow.svg)
-
-- [Validation notes](docs/validation.md) explain the test coverage, actual defects, interventions and limits of the results.
-- To run the individual exercises, use `python3 -m unittest discover -s tests -v`, `python3 -m tools.evaluate` and `python3 -m tools.rehearse`. These write results to the terminal. No external API is called.
-- All orders are isolated to a single instrument and one venue clock. Negative prices, rebates, interleaved positions, queue reconstruction and counterfactual executions are outside the prototype. There is no trading connection.
-
-## AI use
-
-Codex assisted with implementation, tests, interface design, documentation and packaging. At runtime the five model roles choose evidence interpretations, review limits and the next desk action. The controller performs all numerical calculations. The student owner is responsible for defining the customer need, deciding acceptable assumptions and approving any release.
