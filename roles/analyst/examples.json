@@ -1,0 +1,25 @@
+{
+  "timing": [
+    "faster network reduce delay saved loss",
+    "separate arrival drift entry price latency"
+  ],
+  "fill": [
+    "quote touch prove closing fill",
+    "did limit order execute"
+  ],
+  "position": [
+    "remaining position closed or marked",
+    "inventory outstanding after close"
+  ],
+  "charges": [
+    "net profit before fees",
+    "retain after fees commission charged"
+  ],
+  "integrity": [
+    "conflicting fill should we trust",
+    "duplicate messages change net"
+  ],
+  "general": [
+    "overall result happened"
+  ]
+}
