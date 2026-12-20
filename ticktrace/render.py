@@ -28,6 +28,10 @@ def render(report):
         title = re.sub(r"[^a-zA-Z0-9 .,?'-]"," ",row["title"])
         memo.extend(["## "+row["id"]+" · "+title,"",f["status"]+" · "+note["text"],"",
                      f["signal"]["text"],"",note["focus"],""])
+        for step in row["steps"]:
+            if step.get("follow_up"):
+                memo.extend(["Additional check · "+step["result"],""])
+        memo.extend(["Desk ticket · "+row["steps"][-1]["result"],""])
         if f["rows"]:
             memo.extend(["| Component | Tick-lots | Evidence |","|---|---:|---|"])
         for j,item in enumerate(f["rows"] or [None]):
@@ -42,6 +46,20 @@ def render(report):
         memo.extend(["","Review outcome · "+row["review"][-1]["reason"],""])
     memo.extend(["## Provenance","",f'Engine `{report["engine"]}` · release `{report["version"]}`',
                  "",f'Input fingerprint `{report["source"]}`',""])
-    html = (ROOT/"web/review.html").read_text(encoding="utf8")
-    payload = json.dumps(report,ensure_ascii=True,separators=(",",":")).replace("<","\\u003c")
-    return html.replace("__REVIEW_DATA__",payload), "\n".join(memo), buf.getvalue()
+    return dashboard([panel(report)]), "\n".join(memo), buf.getvalue()
+
+
+def panel(report):
+    mode = report["engine"]
+    title,detail = {
+        "local": ("Local run","Local retrieval and policy decisions. No language model was called."),
+        "codex": ("Codex replay","Recorded model handoffs, replayed offline. The attached checks were performed by Python."),
+        "replay": ("Verified replay","Saved Codex choices with freshly recomputed evidence. No model was called.")
+    }[mode]
+    return dict(report=report,title=title,disclosure=detail)
+
+
+def dashboard(packs):
+    html=(ROOT/"web/review.html").read_text(encoding="utf8")
+    payload=json.dumps(packs,ensure_ascii=True,separators=(",",":")).replace("<","\\u003c")
+    return html.replace("__REVIEW_DATA__",payload)

@@ -1,7 +1,7 @@
 """Review by independent cash postings rather than the signal attribution formula."""
 from fractions import Fraction
 from .specialists import path_evidence
-from .agents import infer, LENSES, draft, CONFIG
+from .agents import LENSES, draft
 
 
 def challenge(case, tags, fact, note):
@@ -47,30 +47,3 @@ def challenge(case, tags, fact, note):
     if any(set(row["refs"])-set(unique) for row in fact["rows"]):
         return "hold","Missing reference"
     return "accept", "Independent postings agree"
-
-
-def review(cases, tags, facts, notes, engine):
-    history = {c["id"]:[] for c in cases}
-    current = list(cases)
-    for n in range(CONFIG["max_repairs"]+1):
-        if not current:
-            break
-        model = {}
-        if engine == "codex":
-            payload = {c["id"]:dict(request=c["question"], raw=c["events"],
-                       map=tags, fact=facts[c["id"]], draft=notes[c["id"]]) for c in current}
-            model = infer("critic", payload, ["accept","revise","hold"])
-        queue = []
-        for c in current:
-            i = c["id"]
-            verdict, reason = challenge(c, tags, facts[i], notes[i])
-            if verdict == "accept" and model.get(i,"accept") != "accept":
-                verdict, reason = model[i],"Independent model requested review"
-            if verdict == "revise" and n == CONFIG["max_repairs"]:
-                verdict, reason = "hold","Revision limit reached"
-            history[i].append(dict(round=n+1,verdict=verdict,reason=reason,lens=notes[i]["lens"]))
-            if verdict == "revise":
-                notes[i] = draft(facts[i],"general")
-                queue.append(c)
-        current = queue
-    return history

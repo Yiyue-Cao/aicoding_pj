@@ -78,12 +78,97 @@ footer{padding:20px 0 34px;font-size:12px;color:var(--quiet)}
 @media(max-width:1040px){.columns{grid-template-columns:1fr}.workspace{grid-template-columns:270px minmax(0,1fr)}.hint{min-height:0}}
 @media(max-width:780px){.summary{grid-template-columns:1fr 1fr}.workspace{grid-template-columns:1fr}.metric,.detail{padding:14px}.metric strong{font-size:23px}.title{padding:20px 0 16px}header .meta{display:none}#orders{display:grid;grid-template-columns:1fr 1fr}.order{padding:10px 12px}.order b{font-size:12px}.order .value{display:none}.water{grid-template-columns:98px minmax(0,1fr) 42px;font-size:12px}.water .value{font-size:12px}td,th{padding:6px 4px;font-size:11px}.cap{letter-spacing:.4px}.row{gap:7px}}
 @media print{header button,#queue,select{display:none}.workspace,.columns{display:block}.panel{border:0}.detail{padding:0}.bar,header,.pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}main,header>div,footer{width:100%}.hint{margin-top:12px}table,.water{break-inside:avoid}}
+
+.studio{margin:22px 0 6px;padding:22px 26px}
+.studio h2{font-size:26px;letter-spacing:-.9px;}
+.modes,.playback{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.modes{background:#ecf1f0;border-radius:9px;padding:4px}
+.modes button,.playback button,#jump{padding:9px 14px;font-size:13px;font-weight:560;border-radius:7px}
+.modes button[aria-pressed=true],#play{background:var(--ink);color:white}
+.playback button{background:#eef4f3;min-width:36px;text-align:center}
+.playback button:disabled{opacity:.4;cursor:default}
+#play{min-width:92px;background:#006d60}
+#jump{padding-right:0;color:var(--teal)}
+#disclosure{font-size:13px;color:var(--quiet);margin-top:4px}
+.deskline{margin:18px 0;padding-top:16px;border-top:1px solid var(--line)}
+.deskline label{font-weight:600}
+#ticket{font-size:14px;background:white;min-height:37px;padding:6px 12px;margin-right:auto;cursor:pointer}
+#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.agent{position:relative;padding:12px 14px;background:#f3f6f5;border-radius:9px}
+.agent[aria-current=true]{background:#103a40;color:white}
+.agent:not(:last-child):after{content:'›';position:absolute;left:calc(100% + 4px);font-weight:400;top:calc(50% - 13px);color:#658486;font-size:18px}
+.agent small,.agent b{display:block}
+.agent small{font:11px var(--mono);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.agent[aria-current=true] small{color:#93e3cc}
+.agent b{font-size:14px}
+.agent[aria-current=true]:before{content:"";position:absolute;bottom:0;left:15px;right:15px;height:3px;background:#71eac7}
+.conversation{display:grid;grid-template-columns:minmax(230px,26%) 1fr;gap:24px;margin:18px 0 10px}
+#turns{display:flex;flex-direction:column;gap:4px}
+.turn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:13px}
+.turn code{color:var(--quiet);font-size:11px}
+.turn span{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.2px}
+.turn.loop span,.badge.loop{color:var(--rust)}
+.turn:hover,.turn[aria-current=true]{background:#e3f4ef}
+.turn[aria-current=true]{font-weight:650;box-shadow:inset 3px 0 var(--teal)}
+.turn.loop[aria-current=true]{background:#fff0e7;box-shadow:inset 3px 0 var(--rust)}
+#speech{border:1px solid var(--line);padding:18px 22px;border-radius:10px;overflow-wrap:anywhere;min-width:0}
+#sender{color:var(--teal);font-weight:650}
+.badge{background:#eff5f3;padding:4px 10px;border-radius:6px;font:12px var(--mono)}
+.badge.loop{background:#fff0e7}
+#handoff{margin:12px 0;font-size:clamp(16px,1.55vw,20px);line-height:1.4;font-weight:550;letter-spacing:-.2px}
+.finding{padding:12px 14px;background:#f3f7f6;border-radius:6px}
+#evidence{margin-top:4px;font-size:14px}
+#route{font-size:13px;color:var(--quiet);margin-top:12px}
+#mini,#tagReview{margin:10px 0;display:flex;gap:6px;flex-wrap:wrap}
+#mini:empty,#tagReview:empty{display:none}
+#mini code,#tagReview button{padding:5px 9px;background:#e9f1ef;border-radius:5px}
+#mini code{font-size:12px}
+#switchDetail{font-size:13px;color:var(--teal);font-weight:600;padding-top:5px}
+@media(max-width:600px){#cast .agent small{font:10px Arial,sans-serif}.agent b{line-height:1.5}#mini code{font-size:11px}}
+#tagReview button{font:12px var(--mono)}
+#tagReview button[aria-pressed=true]{background:var(--teal);color:white}
+.footnote{font-size:13px;color:var(--quiet);border-top:1px solid var(--line);padding-top:6px}
+#desk{scroll-margin-top:14px}
+#ticket{max-width:100%}
+@media(max-width:780px){
+ .studio{padding:16px}.studio h2{font-size:23px}
+ #cast{gap:5px}.agent{padding:8px 2px;text-align:center}
+ .agent:not(:last-child):after{display:none}.agent small,.agent b{font-size:11px}
+ .agent small{letter-spacing:0}.agent[aria-current=true]:before{left:6px;right:6px}
+ .conversation{grid-template-columns:minmax(0,1fr);gap:10px}#turns{flex-direction:row;flex-wrap:wrap}.turn{padding:8px;font-size:12px;gap:4px}.turn span{margin-left:3px}
+ #speech{padding:14px}.modes button{padding:8px 9px;font-size:12px}.deskline{gap:9px}
+ .deskline label{display:none}.playback button{min-height:40px}.footnote{padding-top:12px}
+}
+@media(max-width:440px){.agent b{font-size:10px}.agent small{font-size:10px}.studio{padding:12px}.modes{gap:1px}.modes button{padding:8px 7px}}
+@media print{.studio{display:none}}
 </style>
 </head>
 <body>
 <header><div><div class="brand"><svg width="34" height="31" viewBox="0 0 34 31" fill="none" aria-hidden="true"><path d="M1 8h32M17 9v21M4 2v12M29 2v12M10 18h14M10 24h14" stroke="currentColor" stroke-width="3"/></svg>TickTrace</div><div class="meta">POST-TRADE ANALYTICS &nbsp; / &nbsp; SYNTHETIC SESSION</div><button id="print">Print case ↗</button></div></header>
 <main>
-<div class="title row"><div><div class="cap" id="session"></div><h1>Execution review</h1></div><span id="engine" class="cap"></span></div>
+<section class="panel studio" id="studio">
+ <div class="row"><div><div class="cap">Agent collaboration</div><h2>Trace a decision</h2></div>
+ <div id="modes" class="modes" aria-label="Recorded session"></div></div>
+ <p id="disclosure"></p><p id="switchDetail"></p>
+ <div class="row deskline">
+ <label for="ticket">Trace a case</label>
+ <select id="ticket"></select>
+ <div class="playback"><button id="prev" aria-label="Previous handoff">‹</button><button id="play">▶ Play</button><button id="next" aria-label="Next handoff">›</button></div>
+ </div>
+ <div id="cast"></div>
+ <div class="conversation">
+ <div id="turns"></div>
+ <div id="speech" aria-live="polite">
+ <div class="row"><span id="sender" class="cap"></span><span class="badge" id="action"></span></div>
+ <p id="handoff"></p>
+ <div id="tagReview"></div>
+ <div class="finding"><div class="cap" id="proofTitle"></div><p id="evidence"></p></div>
+ <div id="mini"></div>
+ <p id="route"></p>
+ </div></div>
+ <div class="row footnote"><span id="takeaway"></span><button id="jump">Inspect case ledger ↓</button></div>
+</section>
+<div id="desk" class="title row"><div><div class="cap" id="session"></div><h1>Execution review</h1></div><span id="engine" class="cap"></span></div>
 <div class="summary" id="summary"></div>
 <p id="priority" style="margin-top:14px;color:var(--quiet)"></p>
 <div class="workspace">
@@ -111,13 +196,14 @@ footer{padding:20px 0 34px;font-size:12px;color:var(--quiet)}
 </main>
 <script id="packet" type="application/json">__REVIEW_DATA__</script>
 <script>
-const report=JSON.parse(document.getElementById('packet').textContent)
+const packs=JSON.parse(document.getElementById('packet').textContent)
+let report,cases,selected
 const el=id=>document.getElementById(id)
 const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 const signed=x=>x===null?'—':(Number(x)>0?'+':'')+x
 const color=x=>Number(x)>0?'positive':Number(x)<0?'negative':''
 const pill=s=>'<span class="pill '+s+'">'+s+'</span>'
-const cases=report.cases
+function renderSummary(){
 el('priority').textContent='Desk priority · '+report.priority.instruction+'  '+report.priority.cases.join(', ')
 el('print').onclick=()=>window.print()
 el('session').textContent=report.session+'  /  '+report.instrument+'  /  Synthetic data'
@@ -128,7 +214,7 @@ const metrics=[
  ['Limited',cases.filter(x=>x.fact.status==='LIMITED').length,'partial attribution',''],
  ['Excluded',cases.length-report.closed,'pending or on hold','']]
 el('summary').innerHTML=metrics.map(([name,value,sub,c])=>'<div class="metric"><div class="cap">'+name+'</div><strong class="'+c+'">'+value+'</strong><small>'+sub+'</small></div>').join('')
-let selected=cases[0]
+}
 function drawQueue(){
  const status=el('filter').value
  const list=cases.filter(c=>!status||c.fact.status===status)
@@ -141,7 +227,7 @@ function drawQueue(){
    b.className='order'
    b.setAttribute('aria-pressed',String(c===selected))
    b.innerHTML='<span class="row"><code>'+esc(c.id)+'</code>'+pill(c.fact.status)+'<span class="value '+color(c.fact.net)+'">'+signed(c.fact.net)+'</span></span><b>'+esc(c.title)+'</b>'
-   b.onclick=()=>{selected=c;drawQueue();el('orders').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+   b.onclick=()=>{stop();selected=c;current=0;el('ticket').value=c.id;showTurn();drawQueue();el('orders').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
    el('orders').append(b)
  })
  drawCase(selected)
@@ -165,7 +251,7 @@ function drawCase(c){
    el('path').append(sample)
  }
  el('answer').textContent=c.note.text
- el('focus').textContent=c.note.focus
+ el('focus').textContent=c.note.focus+' '+c.steps[c.steps.length-1].result
  el('reviewed').textContent='Reviewer · '+c.review[c.review.length-1].reason
  el('lineage').replaceChildren()
  for(const s of ['Signal observation · '+f.signal.choice, 'Analyst lens · '+c.note.lens,...c.review.map(r=>'Review '+r.round+' · '+r.verdict+' · '+r.reason),
@@ -208,8 +294,138 @@ function drawCase(c){
    el('waterfall').append(btn)
  }
 }
-el('filter').onchange=drawQueue
-drawQueue()
+
+const names={mapper:'Evidence mapper',signal:'Signal analyst',analyst:'Execution analyst',critic:'Independent reviewer',editor:'Report editor',owner:'Desk owner'}
+const short={mapper:'Mapper',signal:'Signal',analyst:'Analyst',critic:'Critic',editor:'Editor',owner:'Owner'}
+const display={mapper:'Inspect',signal:'Observe',analyst:'Test',critic:'Review',editor:'Route'}
+const roles=['mapper','signal','analyst','critic','editor']
+const pretty=x=>String(x).replaceAll('_',' ')
+const btn=(title,cls,handler)=>{
+  const b=document.createElement('button')
+  b.className=cls;b.type='button';b.onclick=handler;b.textContent=title;return b
+}
+let current=0,timer=null
+function stop(){
+ clearInterval(timer);timer=null;el('play').textContent='▶ Play'
+}
+function inspect(k){
+ stop();current=k;showTurn()
+}
+function showTurn(){
+ const list=selected.steps
+ const compare=packs.filter(p=>!p.late).map(p=>p.report.cases.find(c=>c.id===selected.id))
+ const desc=el("switchDetail")
+ desc.textContent=""
+ if(compare.length>1 && compare.every(Boolean)){
+   const diff=compare.find(r=>r!==selected)
+   if(packs.find(p=>p.report===report)?.late){
+    desc.textContent=selected.id==="TR-03"?"Late close confirmed · 1 duplicate ignored · 7 turns reduced to 5 · net −2 tick-lots":"Reused from the previous local review. Only TR-03 changed."
+   }else if(diff && diff.fact.signal.choice!==selected.fact.signal.choice){
+     desc.textContent="Signal focus · Codex chose "+pretty(compare[0].fact.signal.choice)+" and local chose "+pretty(compare[1].fact.signal.choice)+". Both use the same ledger."
+   }
+ }
+ const s=list[current]
+ const chosen=s.verdict||s.choice
+ const isLoop=chosen==='revise'||!!s.follow_up
+ el('cast').replaceChildren()
+ for(const role of roles){
+   const indexes=list.map((x,i)=>x.role===role?i:-1).filter(i=>i>=0)
+   const b=btn('','agent',()=>inspect(indexes.find(n=>n>current)??indexes[0]))
+   b.setAttribute('aria-current',String(role===s.role))
+   b.setAttribute('aria-label',names[role])
+   b.innerHTML='<small>0'+(roles.indexOf(role)+1)+(window.innerWidth<600?'':' · '+display[role])+'</small><b>'+(window.innerWidth<780?short[role]:names[role])+'</b>'
+   el('cast').append(b)
+ }
+ el('turns').replaceChildren()
+ list.forEach((x,i)=>{
+   const back=x.verdict==='revise'||x.follow_up
+   const tag=x.verdict==='revise'?'↶ Return':x.follow_up?'Recheck':x.verdict?pretty(x.verdict):x.role==='editor'?'Owner':display[x.role]
+   const b=btn('',back?'turn loop':'turn',()=>inspect(i))
+   b.setAttribute('aria-current',String(current===i))
+   b.innerHTML='<code>0'+(i+1)+'</code>'+short[x.role]+'<span>'+esc(tag)+'</span>'
+   el('turns').append(b)
+ })
+ el('prev').disabled=current===0
+ el('next').disabled=current===list.length-1
+ el('sender').textContent=(current+1)+' / '+list.length+'   '+names[s.role]+'   →   '+names[s.target]
+ el('action').className='badge'+(isLoop?' loop':'')
+ el('action').textContent=pretty(chosen)
+ el('tagReview').replaceChildren()
+ const output=(msg,tool,result,refs)=>{
+   el('handoff').textContent=msg
+   el('proofTitle').textContent=(s.role==='critic'?'Review gate · ':'Check · ')+pretty(tool)
+   el('evidence').textContent=result
+   el('mini').replaceChildren()
+   for(const e of selected.raw.filter(x=>refs.includes(x.id))){
+     const c=document.createElement('code')
+     c.textContent=e.id+' · '+e.ms+' ms'+(e.px!=null?' @ '+e.px:'')
+     el('mini').append(c)
+   }
+ }
+ if(s.checks&&Object.keys(s.checks).length){
+   for(const [key,check] of Object.entries(s.checks)){
+     const b=btn(key+' → '+check.mapped,'',()=>{
+        for(const x of el('tagReview').children)x.setAttribute('aria-pressed',String(b===x))
+        el('action').textContent=key+' → '+check.mapped
+        output(check.handoff,check.tool,report.legend[key]+'. Batch check · '+check.result+'.',selected.raw.filter(e=>e.tag===key).map(e=>e.id))
+     })
+     el('tagReview').append(b)
+   }
+   el('tagReview').firstChild.click()
+ }else{
+   output(s.message,s.request||s.tool,(s.observation?s.observation+' ':'')+s.result,s.refs)
+ }
+ if(s.request && s.request==='receipt_check'){
+   el('evidence').textContent='A price touch was recorded with unmatched lots. Is there a separate closing receipt?'
+   for (const e of selected.raw.filter(r=>report.mapping[r.tag]==='touch')){
+     const t=document.createElement('code');t.textContent=e.id+' · touch @ '+e.price;el('mini').append(t)
+   }
+ }
+ if(s.request==='clock_check')el('evidence').textContent='The receipt has no matching quote. Check the nearest actual timestamp without using it as a substitute.'
+ const route=s.request?'Return to the analyst for '+pretty(s.request)+'.':s.role==='editor'?'Awaiting human review. No order or message is sent.':'Next · '+names[s.target]
+ el('route').textContent=(s.fallback?'Policy fallback · ':'')+(s.gate?s.gate+' · ':'')+route
+ el('takeaway').textContent=selected.id+'   /   '+selected.question
+}
+function switchCase(c,k=0){
+ stop();selected=c;el('filter').value='';el('ticket').value=c.id;drawQueue();current=k;showTurn()
+}
+function switchMode(index,first=false){
+ stop()
+ const id=selected?.id
+ const oldStep=current
+ const pack=packs[index]
+ report=pack.report;cases=report.cases
+ renderSummary()
+ el('disclosure').textContent=pack.disclosure
+ el('ticket').replaceChildren()
+ cases.forEach(c=>{
+  const loops=c.review.length-1
+  el('ticket').add(new Option(c.id+'   '+c.title+(loops?'  ↶':''),c.id))
+ })
+ for(const [k,b] of [...el('modes').children].entries())b.setAttribute('aria-pressed',String(k===index))
+ let c=cases.find(r=>r.id===id)||cases[0]
+ if(first)c=cases.find(r=>r.steps.some(s=>s.request==='receipt_check'))||cases.find(r=>r.review.length>1)||c
+ if(pack.late)c=cases.find(r=>r.id==='TR-03')||c
+ let turn=first?Math.max(0,c.steps.findIndex(s=>s.verdict==='revise')):Math.min(oldStep,c.steps.length-1)
+ if(pack.late)turn=c.steps.length-1
+ switchCase(c,turn)
+}
+el('ticket').onchange=()=>switchCase(cases.find(c=>c.id===el('ticket').value))
+el('jump').onclick=()=>el('desk').scrollIntoView({behavior:'smooth'})
+el('prev').onclick=()=>inspect(current-1)
+el('next').onclick=()=>inspect(current+1)
+el('play').onclick=()=>{
+ if(timer){stop();return}
+ current=0;showTurn();el('play').textContent='Ⅱ Pause'
+ timer=setInterval(()=>{
+   current++;showTurn()
+   if(current>=selected.steps.length-1)stop()
+ },3600)
+}
+packs.forEach((p,i)=>el('modes').append(btn(p.title,'',()=>switchMode(i))))
+el('filter').onchange=()=>{stop();drawQueue();el('ticket').value=selected.id;current=0;showTurn()}
+switchMode(0,true)
+
 </script>
 </body>
 </html>

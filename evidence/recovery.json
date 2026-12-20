@@ -1,19 +1,19 @@
 {
   "deliveries": [
     {
-      "bundle": "8b3b0fb53d610e702d27e01b8d893c130814ccfc4b4bd5ca35126ca95b8db246",
+      "bundle": "adbcb0225b5060e9def9a4cefe002a34950fea06e314e606180965b37dd06f9c",
       "closed": 4,
       "net": "4.5",
       "case_03": "PENDING"
     },
     {
-      "bundle": "a3b24045a8400a154c79fda85cadbf52fb67f61a816819eab72f52ade0c7724e",
+      "bundle": "7c763ef4f133628a34161cfb40b35b4746c5eb8c65a6095cbdac0b8796411943",
       "closed": 5,
       "net": "2.5",
       "case_03": "VERIFIED"
     },
     {
-      "bundle": "a3b24045a8400a154c79fda85cadbf52fb67f61a816819eab72f52ade0c7724e",
+      "bundle": "7c763ef4f133628a34161cfb40b35b4746c5eb8c65a6095cbdac0b8796411943",
       "closed": 5,
       "net": "2.5",
       "case_03": "VERIFIED"
@@ -47,6 +47,64 @@
         "X": "exit",
         "C": "fee",
         "T": "touch"
+      },
+      "checks": {
+        "D": {
+          "choice": "intent",
+          "tool": "quantity",
+          "handoff": "Treat this field as intent and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid sizes",
+          "mapped": "intent"
+        },
+        "B": {
+          "choice": "quote",
+          "tool": "book",
+          "handoff": "Treat this field as quote and validate it against its records.",
+          "fallback": false,
+          "result": "0 crossed or malformed quotes",
+          "mapped": "quote"
+        },
+        "A": {
+          "choice": "arrival",
+          "tool": "timestamp",
+          "handoff": "Treat this field as arrival and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid ms values",
+          "mapped": "arrival"
+        },
+        "E": {
+          "choice": "entry",
+          "tool": "quantity",
+          "handoff": "Treat this field as entry and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid sizes",
+          "mapped": "entry"
+        },
+        "X": {
+          "choice": "exit",
+          "tool": "quantity",
+          "handoff": "Treat this field as exit and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid sizes",
+          "mapped": "exit"
+        },
+        "C": {
+          "choice": "fee",
+          "tool": "cost",
+          "handoff": "Treat this field as fee and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid cost values",
+          "mapped": "fee"
+        },
+        "T": {
+          "choice": "touch",
+          "tool": "price",
+          "handoff": "Treat this field as touch and validate it against its records.",
+          "fallback": false,
+          "result": "0 invalid price values",
+          "mapped": "touch"
+        }
       }
     },
     {
@@ -67,14 +125,128 @@
       "revision": 1,
       "stage": "signal",
       "observations": {
-        "TR-01": "arrival",
-        "TR-02": "fade",
-        "TR-03": "fade",
-        "TR-04": "arrival",
-        "TR-05": "fade",
-        "TR-06": "fade",
-        "TR-07": "arrival",
-        "TR-08": "missing"
+        "TR-01": {
+          "role": "signal",
+          "choice": "arrival",
+          "tool": "coverage",
+          "message": "By order arrival the signed move was 3 ticks at 80 ms (Q2).",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "By order arrival the signed move was 3 ticks at 80 ms (Q2)."
+        },
+        "TR-02": {
+          "role": "signal",
+          "choice": "fade",
+          "tool": "peak",
+          "message": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3).",
+          "result": "Peak to end \u00b7 2 ticks.",
+          "refs": [
+            "V2",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3)."
+        },
+        "TR-03": {
+          "role": "signal",
+          "choice": "fade",
+          "tool": "peak",
+          "message": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3).",
+          "result": "Peak to end \u00b7 2 ticks.",
+          "refs": [
+            "V2",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3)."
+        },
+        "TR-04": {
+          "role": "signal",
+          "choice": "arrival",
+          "tool": "coverage",
+          "message": "By order arrival the signed move was 1 tick at 80 ms (Q2).",
+          "result": "7 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q4",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "By order arrival the signed move was 1 tick at 80 ms (Q2)."
+        },
+        "TR-05": {
+          "role": "signal",
+          "choice": "fade",
+          "tool": "peak",
+          "message": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3).",
+          "result": "Peak to end \u00b7 2 ticks.",
+          "refs": [
+            "V2",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3)."
+        },
+        "TR-06": {
+          "role": "signal",
+          "choice": "fade",
+          "tool": "peak",
+          "message": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3).",
+          "result": "Peak to end \u00b7 2 ticks.",
+          "refs": [
+            "V2",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3)."
+        },
+        "TR-07": {
+          "role": "signal",
+          "choice": "arrival",
+          "tool": "coverage",
+          "message": "By order arrival the signed move was 3 ticks at 80 ms (Q2).",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "By order arrival the signed move was 3 ticks at 80 ms (Q2)."
+        },
+        "TR-08": {
+          "role": "signal",
+          "choice": "missing",
+          "tool": "no_data",
+          "message": "The event set is quarantined. Withhold the price path.",
+          "result": "The event set is quarantined. Withhold the price path.",
+          "refs": [],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The event set is quarantined. Withhold the price path."
+        }
       }
     },
     {
@@ -106,71 +278,131 @@
     {
       "revision": 2,
       "stage": "review",
-      "history": {
-        "TR-01": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Independent postings agree",
-            "lens": "timing"
-          }
-        ],
-        "TR-02": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Independent postings agree",
-            "lens": "timing"
-          }
-        ],
-        "TR-03": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Correctly withheld",
-            "lens": "fill"
-          }
-        ],
-        "TR-04": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Independent postings agree",
-            "lens": "charges"
-          }
-        ],
-        "TR-05": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Correctly withheld",
-            "lens": "position"
-          }
-        ],
-        "TR-06": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Correctly withheld",
-            "lens": "charges"
-          }
-        ],
-        "TR-07": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Independent postings agree",
-            "lens": "integrity"
-          }
-        ],
-        "TR-08": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Quarantined evidence",
-            "lens": "integrity"
-          }
-        ]
+      "decisions": {
+        "TR-01": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "timing",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-02": {
+          "round": 1,
+          "verdict": "revise",
+          "reason": "Check the exact venue timestamp and identify the nearest quote.",
+          "lens": "timing",
+          "source": "Reviewer",
+          "request": "clock_check"
+        },
+        "TR-03": {
+          "round": 1,
+          "verdict": "revise",
+          "reason": "Look for the execution report behind the apparent touch.",
+          "lens": "fill",
+          "source": "Reviewer",
+          "request": "receipt_check"
+        },
+        "TR-04": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "charges",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-05": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "position",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-06": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "charges",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-07": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "integrity",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-08": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Quarantined evidence",
+          "lens": "integrity",
+          "source": "Independent check",
+          "request": null
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "stage": "follow_up",
+      "lenses": {
+        "TR-02": "timing",
+        "TR-03": "fill"
+      },
+      "results": {
+        "TR-02": {
+          "role": "analyst",
+          "choice": "timing",
+          "tool": "clock_check",
+          "message": "Check the exact venue timestamp and identify the nearest quote.",
+          "result": "Arrival 80 ms. Nearest book 81 ms (+1 ms). Reject this quote for arrival attribution.",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": "clock_check"
+        },
+        "TR-03": {
+          "role": "analyst",
+          "choice": "fill",
+          "tool": "receipt_check",
+          "message": "Look for the execution report behind the apparent touch.",
+          "result": "1 touch(es), 0 exit receipt(s), 0 final charge(s). Request a closing receipt. A touch cannot settle the order.",
+          "refs": [
+            "F1",
+            "T1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": "receipt_check"
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "stage": "review",
+      "decisions": {
+        "TR-02": {
+          "round": 2,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "timing",
+          "source": "Independent check",
+          "request": null
+        },
+        "TR-03": {
+          "round": 2,
+          "verdict": "accept",
+          "reason": "Correctly withheld",
+          "lens": "fill",
+          "source": "Independent check",
+          "request": null
+        }
       }
     },
     {
@@ -181,14 +413,130 @@
         "instruction": "Inspect the quarantined records with the desk owner before relying on this session.",
         "cases": [
           "TR-08"
-        ],
-        "fallback": false
+        ]
+      },
+      "tickets": {
+        "TR-01": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-02": {
+          "role": "editor",
+          "choice": "exact_book",
+          "tool": "data",
+          "message": "Request timestamp-matched quotes.",
+          "result": "Request timestamp-matched quotes. Route to Market data team.",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-03": {
+          "role": "editor",
+          "choice": "receipts",
+          "tool": "operations",
+          "message": "Obtain missing trade and position records.",
+          "result": "Obtain missing trade and position records. Route to Reconciliation desk.",
+          "refs": [
+            "F1",
+            "T1"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-04": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "F1",
+            "F3",
+            "F2",
+            "C1"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-05": {
+          "role": "editor",
+          "choice": "receipts",
+          "tool": "operations",
+          "message": "Obtain missing trade and position records.",
+          "result": "Obtain missing trade and position records. Route to Reconciliation desk.",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-06": {
+          "role": "editor",
+          "choice": "fee_file",
+          "tool": "operations",
+          "message": "Obtain the final fee file.",
+          "result": "Obtain the final fee file. Route to Reconciliation desk.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-07": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-08": {
+          "role": "editor",
+          "choice": "correction",
+          "tool": "owner",
+          "message": "Resolve conflicting or quarantined source data.",
+          "result": "Resolve conflicting or quarantined source data. Route to Desk owner.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
       }
     },
     {
       "revision": 2,
       "stage": "review_complete",
-      "bundle": "8b3b0fb53d610e702d27e01b8d893c130814ccfc4b4bd5ca35126ca95b8db246",
+      "bundle": "adbcb0225b5060e9def9a4cefe002a34950fea06e314e606180965b37dd06f9c",
       "closed": 4
     },
     {
@@ -219,7 +567,20 @@
       "revision": 3,
       "stage": "signal",
       "observations": {
-        "TR-03": "fade"
+        "TR-03": {
+          "role": "signal",
+          "choice": "fade",
+          "tool": "peak",
+          "message": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3).",
+          "result": "Peak to end \u00b7 2 ticks.",
+          "refs": [
+            "V2",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The observed peak was 6 ticks at 500 ms (V2). The path ended at 4 ticks at 2000 ms (Q3)."
+        }
       }
     },
     {
@@ -232,15 +593,15 @@
     {
       "revision": 3,
       "stage": "review",
-      "history": {
-        "TR-03": [
-          {
-            "round": 1,
-            "verdict": "accept",
-            "reason": "Independent postings agree",
-            "lens": "fill"
-          }
-        ]
+      "decisions": {
+        "TR-03": {
+          "round": 1,
+          "verdict": "accept",
+          "reason": "Independent postings agree",
+          "lens": "fill",
+          "source": "Independent check",
+          "request": null
+        }
       }
     },
     {
@@ -251,14 +612,130 @@
         "instruction": "Inspect the quarantined records with the desk owner before relying on this session.",
         "cases": [
           "TR-08"
-        ],
-        "fallback": false
+        ]
+      },
+      "tickets": {
+        "TR-01": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-02": {
+          "role": "editor",
+          "choice": "exact_book",
+          "tool": "data",
+          "message": "Request timestamp-matched quotes.",
+          "result": "Request timestamp-matched quotes. Route to Market data team.",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-03": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-04": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "F1",
+            "F3",
+            "F2",
+            "C1"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-05": {
+          "role": "editor",
+          "choice": "receipts",
+          "tool": "operations",
+          "message": "Obtain missing trade and position records.",
+          "result": "Obtain missing trade and position records. Route to Reconciliation desk.",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-06": {
+          "role": "editor",
+          "choice": "fee_file",
+          "tool": "operations",
+          "message": "Obtain the final fee file.",
+          "result": "Obtain the final fee file. Route to Reconciliation desk.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-07": {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "research",
+          "message": "Retain the reconciliation for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Execution research.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        },
+        "TR-08": {
+          "role": "editor",
+          "choice": "correction",
+          "tool": "owner",
+          "message": "Resolve conflicting or quarantined source data.",
+          "result": "Resolve conflicting or quarantined source data. Route to Desk owner.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
       }
     },
     {
       "revision": 3,
       "stage": "review_complete",
-      "bundle": "a3b24045a8400a154c79fda85cadbf52fb67f61a816819eab72f52ade0c7724e",
+      "bundle": "7c763ef4f133628a34161cfb40b35b4746c5eb8c65a6095cbdac0b8796411943",
       "closed": 5
     },
     {
@@ -285,7 +762,7 @@
     {
       "revision": 4,
       "stage": "review_complete",
-      "bundle": "a3b24045a8400a154c79fda85cadbf52fb67f61a816819eab72f52ade0c7724e",
+      "bundle": "7c763ef4f133628a34161cfb40b35b4746c5eb8c65a6095cbdac0b8796411943",
       "closed": 5
     }
   ]

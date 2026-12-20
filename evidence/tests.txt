@@ -3,6 +3,16 @@ test_peer_vetoes_bad_cash (test_agents.RoleTests) ... ok
 test_repair_unsupported_language (test_agents.RoleTests) ... ok
 test_retry_limit (test_agents.RoleTests) ... ok
 test_role_contract (test_agents.RoleTests) ... ok
+test_cannot_release_without_mandatory_check (test_collaboration.CollaborationTests) ... ok
+test_case_order_independent (test_collaboration.CollaborationTests) ... ok
+test_live_error_never_becomes_local (test_collaboration.CollaborationTests) ... ok
+test_mismatched_tape_fails_closed (test_collaboration.CollaborationTests) ... ok
+test_model_can_initiate_an_extra_investigation (test_collaboration.CollaborationTests) ... ok
+test_new_evidence_changes_the_routing (test_collaboration.CollaborationTests) ... ok
+test_offline_no_inference (test_collaboration.CollaborationTests) ... ok
+test_real_local_followup (test_collaboration.CollaborationTests) ... ok
+test_resume_at_handoff (test_collaboration.CollaborationTests) ... ok
+test_untrusted_roles_cannot_run_arbitrary_tools (test_collaboration.CollaborationTests) ... ok
 test_bad_fees (test_ledger.LedgerTests) ... ok
 test_cash_only (test_ledger.LedgerTests) ... ok
 test_close_touch_partial_and_fee (test_ledger.LedgerTests) ... ok
@@ -15,6 +25,10 @@ test_no_lookahead (test_ledger.LedgerTests) ... ok
 test_short_scale_out (test_ledger.LedgerTests) ... ok
 test_six_ticks (test_ledger.LedgerTests) ... ok
 test_untrusted_clock (test_ledger.LedgerTests) ... ok
+test_new_packet_cannot_reuse_tape (test_playback.ReplayTests) ... ok
+test_recording_is_offline_and_complete (test_playback.ReplayTests) ... ok
+test_rejected_early_pilot (test_playback.ReplayTests) ... ok
+test_resume_mid_challenge (test_playback.ReplayTests) ... ok
 test_bad_model_path_cannot_create_data (test_workflow.SessionTests) ... ok
 test_corrupt_state (test_workflow.SessionTests) ... ok
 test_late_and_replayed_receipt (test_workflow.SessionTests) ... ok
@@ -29,6 +43,6 @@ test_slot_uniqueness (test_workflow.SessionTests) ... ok
 test_timing_and_selection (test_workflow.SessionTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.234s
+Ran 43 tests in 0.944s
 
 OK

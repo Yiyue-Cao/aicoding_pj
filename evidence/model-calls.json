@@ -1,0 +1,263 @@
+{
+  "engine": "codex",
+  "source": "b80ea9c5bfd8b1f152d0bfde2d736cc325dff7ae3801d16e88c7b82d7d6fe9bb",
+  "calls": [
+    {
+      "role": "mapper",
+      "request": "d30d2e8942d3d5a19241406daffb4a86f6a32fbe1c2ec2793547234077cfc004",
+      "answers": {
+        "D": {
+          "choice": "intent",
+          "tool": "quantity",
+          "handoff": "Validate the decision quantity as a positive whole-lot size."
+        },
+        "B": {
+          "choice": "quote",
+          "tool": "book",
+          "handoff": "Check bid and ask ordering in the venue snapshot."
+        },
+        "A": {
+          "choice": "arrival",
+          "tool": "timestamp",
+          "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival."
+        },
+        "E": {
+          "choice": "entry",
+          "tool": "quantity",
+          "handoff": "Validate the confirmed opening fill quantity."
+        },
+        "X": {
+          "choice": "exit",
+          "tool": "quantity",
+          "handoff": "Validate the confirmed closing execution quantity."
+        },
+        "C": {
+          "choice": "fee",
+          "tool": "cost",
+          "handoff": "Validate the total commission as one fee amount."
+        },
+        "T": {
+          "choice": "touch",
+          "tool": "price",
+          "handoff": "Validate the observed touch price without treating it as execution evidence."
+        }
+      }
+    },
+    {
+      "role": "signal",
+      "request": "55290271b90c1e15839db643531238b2a823c59222f901e766c5bfe83a2543ef",
+      "answers": {
+        "TR-01": {
+          "choice": "arrival",
+          "tool": "span",
+          "handoff": "Compare the observed arrival drift; execution evidence is needed to assess whether speed could have saved the loss."
+        },
+        "TR-02": {
+          "choice": "endpoint",
+          "tool": "coverage",
+          "handoff": "Check timestamp coverage and obtain the arrival timestamp and entry fill to separate drift from execution price."
+        },
+        "TR-03": {
+          "choice": "endpoint",
+          "tool": "coverage",
+          "handoff": "Verify the closing execution record; a quote touch does not establish a fill."
+        },
+        "TR-04": {
+          "choice": "endpoint",
+          "tool": "span",
+          "handoff": "Obtain actual fills and all fees before assessing retained profit."
+        },
+        "TR-05": {
+          "choice": "endpoint",
+          "tool": "coverage",
+          "handoff": "Reconcile closing fills and remaining quantity to determine whether the position is closed or marked."
+        },
+        "TR-06": {
+          "choice": "endpoint",
+          "tool": "span",
+          "handoff": "Include verified fills and fees before submitting net profit for owner release."
+        },
+        "TR-07": {
+          "choice": "endpoint",
+          "tool": "coverage",
+          "handoff": "Reconcile unique execution IDs and fees to assess whether duplicate messages affected net profit."
+        },
+        "TR-08": {
+          "choice": "missing",
+          "tool": "no_data",
+          "handoff": "Keep the event set quarantined and resolve conflicting fills before releasing a price path."
+        }
+      }
+    },
+    {
+      "role": "analyst",
+      "request": "e261332968685752f8cfaaa1ef4b7d454302238553e350e58617fe2859563d19",
+      "answers": {
+        "TR-01": {
+          "choice": "timing",
+          "tool": "price_bridge",
+          "handoff": "Check synchronized gateway timestamps because arrival drift alone cannot prove faster routing would save the loss."
+        },
+        "TR-02": {
+          "choice": "timing",
+          "tool": "price_bridge",
+          "handoff": "Keep entry costs combined until a matching arrival book and venue receipt timestamp are available."
+        },
+        "TR-03": {
+          "choice": "fill",
+          "tool": "inventory",
+          "handoff": "A quote touch cannot prove a close, so request closing execution receipts and a position statement."
+        },
+        "TR-04": {
+          "choice": "charges",
+          "tool": "charges",
+          "handoff": "Reconcile gross proceeds from all fills against the confirmed round-trip fee statement to establish net profit."
+        },
+        "TR-05": {
+          "choice": "position",
+          "tool": "inventory",
+          "handoff": "Request closing fills and a position statement to confirm whether the unmatched quantity remains open."
+        },
+        "TR-06": {
+          "choice": "charges",
+          "tool": "charges",
+          "handoff": "Withhold net profit until the fee statement confirms the total round-trip charge."
+        },
+        "TR-07": {
+          "choice": "integrity",
+          "tool": "identity",
+          "handoff": "Check repeated execution IDs and count exact retransmissions once before confirming net profit."
+        },
+        "TR-08": {
+          "choice": "integrity",
+          "tool": "identity",
+          "handoff": "Keep both conflicting F2 records quarantined and request the authoritative venue execution receipt."
+        }
+      }
+    },
+    {
+      "role": "critic",
+      "request": "bf4121b9d77c5bd616cefeabf2d03fab185073a4f0d2c20b5c7359bd35773591",
+      "answers": {
+        "TR-01": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Observed arrival drift does not prove faster routing would have prevented the loss."
+        },
+        "TR-02": {
+          "choice": "revise",
+          "tool": "clock_check",
+          "handoff": "Find the nearest actual quote to venue arrival without substituting it for the missing arrival quote."
+        },
+        "TR-03": {
+          "choice": "revise",
+          "tool": "receipt_check",
+          "handoff": "Match the quote touch against closing execution receipts and fee evidence."
+        },
+        "TR-04": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Both closing fills and the confirmed fee support the reported net profit."
+        },
+        "TR-05": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Keep final net withheld until closing fills and a position statement resolve the unmatched quantity."
+        },
+        "TR-06": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Keep net profit withheld until the fee statement confirms the total charge."
+        },
+        "TR-07": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "The identical F2 retransmission was correctly counted once and did not change net profit."
+        },
+        "TR-08": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Keep both conflicting F2 records quarantined pending an authoritative venue execution receipt."
+        }
+      }
+    },
+    {
+      "role": "analyst",
+      "request": "364dfc720183413d181339296dd4b822190c6011cc3969584fedac19d2ee77d5",
+      "answers": {
+        "TR-02": {
+          "choice": "timing",
+          "tool": "clock_check",
+          "handoff": "Check the nearest quote to venue receipt and keep entry costs combined until an exact arrival book is found."
+        },
+        "TR-03": {
+          "choice": "fill",
+          "tool": "receipt_check",
+          "handoff": "A quote touch cannot prove a close, so request the closing execution receipt, fee record and position statement."
+        }
+      }
+    },
+    {
+      "role": "critic",
+      "request": "c929dedf0839574f46fdcf207ac1f85c88c68881af7e98f5300f1ab21ba95bd0",
+      "answers": {
+        "TR-02": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Keep arrival drift and entry costs combined because the nearest quote came after arrival."
+        },
+        "TR-03": {
+          "choice": "accept",
+          "tool": "clear",
+          "handoff": "Keep final net withheld until closing execution and fee records confirm settlement."
+        }
+      }
+    },
+    {
+      "role": "editor",
+      "request": "6b997cab09b3a852b0cc3c3caba93c555a06c0d13b2caa6ad95f71db937eaa6b",
+      "answers": {
+        "TR-01": {
+          "choice": "monitor",
+          "tool": "research",
+          "handoff": "Track synchronized gateway timestamps next session to assess whether faster routing could reduce losses."
+        },
+        "TR-02": {
+          "choice": "exact_book",
+          "tool": "data",
+          "handoff": "Request an exact arrival book and keep entry costs combined until it is available."
+        },
+        "TR-03": {
+          "choice": "receipts",
+          "tool": "operations",
+          "handoff": "Keep PENDING and obtain the closing execution receipt, fee record and position statement."
+        },
+        "TR-04": {
+          "choice": "reconcile",
+          "tool": "owner",
+          "handoff": "Retain the verified fills and confirmed round-trip fee reconciliation for owner sign-off."
+        },
+        "TR-05": {
+          "choice": "receipts",
+          "tool": "operations",
+          "handoff": "Keep PENDING and obtain closing fills and a position statement to resolve the unmatched quantity."
+        },
+        "TR-06": {
+          "choice": "fee_file",
+          "tool": "operations",
+          "handoff": "Keep PENDING and withhold net profit until the final fee statement confirms the total charge."
+        },
+        "TR-07": {
+          "choice": "reconcile",
+          "tool": "owner",
+          "handoff": "Retain the reconciliation showing the identical F2 retransmission was counted once for sign-off."
+        },
+        "TR-08": {
+          "choice": "correction",
+          "tool": "operations",
+          "handoff": "Maintain HOLD and quarantine both conflicting F2 records until the authoritative venue receipt arrives."
+        }
+      }
+    }
+  ]
+}

@@ -50,15 +50,17 @@ def classify(text, samples):
 
 
 def infer(role, packet, options):
-    """Optional bounded Codex model inference in an empty working directory."""
+    """Send one packet without granting the model write access to the project."""
+    choices = sorted(set(k for job in packet.values() for k in job["choices"]))
     schema = {"type":"object","additionalProperties":False,"required":["decisions"],
               "properties":{"decisions":{"type":"array","items":{"type":"object",
-               "additionalProperties":False,"required":["id","choice"],"properties":{
+               "additionalProperties":False,"required":["id","choice","tool","handoff"],"properties":{
                  "id":{"type":"string","enum":list(packet)},
-                 "choice":{"type":"string","enum":list(options)}}}}}}
+                 "choice":{"type":"string","enum":choices},
+                 "tool":{"type":"string","enum":list(options)},"handoff":{"type":"string"}}}}}}
     folder = ROLES / role
     prompt = (folder/"prompt.txt").read_text(encoding="utf8") + "\n" + (folder/"SKILL.md").read_text(encoding="utf8")
-    prompt += "\n" + json.dumps(dict(options=options,items=packet), ensure_ascii=True)
+    prompt += "\n" + json.dumps(dict(tool_catalog=options,items=packet), ensure_ascii=True)
     with tempfile.TemporaryDirectory() as tmp:
         response = Path(tmp)/"decision.json"
         contract = Path(tmp)/"schema.json"
@@ -74,7 +76,8 @@ def infer(role, packet, options):
                           "check CLI setup")
             raise RuntimeError("Codex failed at "+role+" ("+reason+"). No silent fallback.")
         answers = json.loads(response.read_text(encoding="utf8"))["decisions"]
-    return validate(packet, options, answers)
+    validate(packet, choices, answers)
+    return {a["id"]:{k:a[k] for k in ("choice","tool","handoff")} for a in answers}
 
 
 def validate(packet, options, answers):
@@ -91,22 +94,9 @@ def map_labels(labels, engine, samples=None):
         k, score, margin = classify(text, data)
         diagnostics[tag] = dict(nearest=k, similarity=score, gap=margin)
         predictions[tag] = k if score >= CONFIG["mapper_floor"] and margin >= CONFIG["mapper_margin"] else "unknown"
-    if engine == "codex":
-        predictions = infer("mapper", labels, dict(data,unknown=["unresolved"]))
+    if engine != "local":
+        raise ValueError("Use the decision board for model turns")
     return predictions, diagnostics
-
-
-def propose(cases, facts, engine):
-    if engine == "codex":
-        items = {c["id"]:dict(question=c["question"], status=facts[c["id"]]["status"],
-                  finding=facts[c["id"]]["issue"], path=facts[c["id"]].get("signal",{}), rows=facts[c["id"]]["rows"]) for c in cases}
-        return infer("analyst", items, LENSES)
-    data = corpus("analyst")
-    result = {}
-    for c in cases:
-        k, score, margin = classify(c["question"], data)
-        result[c["id"]] = k if score >= .23 and margin >= .04 else "general"
-    return result
 
 
 def draft(fact, lens):

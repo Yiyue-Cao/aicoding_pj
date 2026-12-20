@@ -12,25 +12,25 @@
 <text x="569" y="66" fill="#7c4527" font-size="16.5" font-weight="400" text-anchor="start">Clock, fee scope and evidence rules</text>
 <rect x="12" y="127" width="423" height="76" rx="10" fill="#e3f5ee"/>
 <text x="28" y="157" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">01   Evidence mapper</text>
-<text x="28" y="183" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Maps event labels or flags ambiguity</text>
+<text x="28" y="183" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Maps labels and selects field checks</text>
 <rect x="553" y="127" width="432" height="76" rx="10" fill="#153b43"/>
 <text x="569" y="157" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Controller   /   Python</text>
 <text x="569" y="183" fill="#d2edeb" font-size="16.5" font-weight="400" text-anchor="start">Validate, deduplicate and reconcile cash</text>
 <rect x="553" y="252" width="432" height="76" rx="10" fill="#e3f5ee"/>
 <text x="569" y="282" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">02   Signal analyst</text>
-<text x="569" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Selects a supported price observation</text>
+<text x="569" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Checks range, peak or time coverage</text>
 <rect x="12" y="252" width="423" height="76" rx="10" fill="#e3f5ee"/>
 <text x="28" y="282" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">03   Execution analyst</text>
-<text x="28" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Answers the question with cited facts</text>
+<text x="28" y="308" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Runs a test and returns cited results</text>
 <rect x="12" y="380" width="423" height="76" rx="10" fill="#e3f5ee"/>
 <text x="28" y="410" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">04   Independent reviewer</text>
-<text x="28" y="436" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Accepts, requests repair or blocks</text>
+<text x="28" y="436" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Accepts, orders a check or blocks</text>
 <rect x="553" y="380" width="432" height="76" rx="10" fill="#153b43"/>
 <text x="569" y="410" fill="#ffffff" font-size="20" font-weight="700" text-anchor="start">Release checks   /   Python</text>
 <text x="569" y="436" fill="#d2edeb" font-size="16.5" font-weight="400" text-anchor="start">Restrict claims and recompute subtotal</text>
 <rect x="553" y="514" width="432" height="76" rx="10" fill="#e3f5ee"/>
 <text x="569" y="544" fill="#005f53" font-size="20" font-weight="700" text-anchor="start">05   Report editor</text>
-<text x="569" y="570" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Selects the first issue for the desk</text>
+<text x="569" y="570" fill="#275a51" font-size="16.5" font-weight="400" text-anchor="start">Assigns each ticket to a desk</text>
 <rect x="12" y="514" width="423" height="76" rx="10" fill="#fff0de"/>
 <text x="28" y="544" fill="#873b19" font-size="20" font-weight="700" text-anchor="start">Owner review</text>
 <text x="28" y="570" fill="#7c4527" font-size="16.5" font-weight="400" text-anchor="start">Inspect exceptions and sign a version</text>

@@ -14,18 +14,29 @@ Every role directory contains a live prompt and an English SKILL.md. The control
 
 | Role | Input and knowledge | Tools and skill | Decision and handoff | Permission boundary |
 |---|---|---|---|---|
-| Evidence mapper | Broker descriptions, [mapping examples](../roles/mapper/examples.json) | [Event classification](../roles/mapper/SKILL.md), weighted retrieval or model choice | Map each tag or return unknown. Send the dictionary to validation. | See descriptions only. Cannot infer fill quantity or edit messages. |
-| Signal analyst | Question, exact observations, eligible statements | [Path interpretation](../roles/signal/SKILL.md), signed midpoint sampler | Select arrival, observed fade, endpoint or insufficient coverage. Forward the observation. | Can select a supported statement only. Cannot change a timestamp or price. |
-| Execution analyst | Question, status, signal, components and [request examples](../roles/analyst/examples.json) | [Question matching](../roles/analyst/SKILL.md), approved diagnostic vocabulary | Choose timing, fills, position, fees, integrity or general review. The renderer binds the numbers and references. | Cannot change amounts or sign off. |
-| Independent reviewer | Original events, tag map, computed facts and proposed note | [Challenge procedure](../roles/critic/SKILL.md), rational cash postings and model veto | Accept the scope, request a restricted revision or withhold. Send findings to the controller. | May block. Cannot change the source, raise the retry cap or relax a failed gate. |
-| Report editor | Reviewed status buckets, [allowed actions](../ticktrace/specialists.py) | [Triage](../roles/editor/SKILL.md), deterministic renderer | Choose the first action for the owner. A quarantine takes precedence. | Cannot reinstate amounts or authorize release. |
+| Evidence mapper | Broker descriptions, payload field names and [examples](../roles/mapper/examples.json) | [Map events](../roles/mapper/SKILL.md) and request a size, book, time, identity, price or fee check | Send the tag dictionary and check results to accounting. Refer ambiguous tags to the owner. | Sees field names and descriptions. Cannot change events or infer missing fills. |
+| Signal analyst | Customer question, exact signed samples and eligible observations | [Interpret the path](../roles/signal/SKILL.md) using time coverage, range or peak retreat | Select a supported observation and pass its evidence to execution analysis. | Cannot move a timestamp or fill a price gap. |
+| Execution analyst | Question, ledger, signal handoff, [examples](../roles/analyst/examples.json) and any review request | [Diagnose](../roles/analyst/SKILL.md) price differences, inventory, fees or identity. Recheck a clock or receipt on request. | Send a diagnostic result and cited records for review. Reopen only challenged cases. | Cannot change cash or approve the analysis. |
+| Independent reviewer | Original events, mappings, ledger and proposed analysis | [Review](../roles/critic/SKILL.md) against independent rational cash postings and completed checks | Accept the stated scope, request a specific new check or block the case. | Can veto. Cannot waive a mandatory investigation or raise the two-repair limit. |
+| Report editor | Reviewed status, issue, final analyst and reviewer messages | [Route follow-ups](../roles/editor/SKILL.md) using the [permitted actions](../ticktrace/review.py) | Assign an action and recipient to each ticket. Pass the queue and report to the owner. | Cannot bypass risk priority, reinstate a withheld amount or authorize release. |
+
+## What happened in the recorded run
+
+The roles work in batches. The [seven calls](../evidence/model-calls.json) proceeded from mapping to signal, analysis and review. Only TR-02 and TR-03 went back to the analyst. A second review cleared the restricted answers and the editor routed all eight cases.
+
+| Case | Review request | New evidence from the tool | Scope after review |
+|---|---|---|---|
+| TR-02 | Find the nearest book to venue arrival. | The receipt is at 80 ms. The nearest quote is at 81 ms. | Keep net at −2. Combine the two entry components and request the missing book. |
+| TR-03 | Check whether a price touch has a matching close. | The tape contains a touch, one open lot and no final fee. | Leave net blank. Request the execution receipt and fee. |
+
+The reviewer selected these two checks. Desk policy requires both when the corresponding evidence gaps remain. The controller records whether a request came from the reviewer, a mandatory rule or an accounting check. A reviewer may request additional checks. A case can return at most twice. With the late receipt and fee, TR-03 finishes in five turns and enters the subtotal. **Accept** approves the accuracy of the stated scope. It can leave the trade unresolved.
 
 ## Execution contract
 
-- A signed-in Codex CLI executes one ephemeral read-only inference per active role per batch. Each inference runs in an empty temporary folder. Only synthetic JSON and the role instructions are supplied as task data. The program validates the response IDs, count and enumerated choices. A backend failure stops the run. No automatic switch to a different engine occurs.
-- Local mode uses a nearest-example classifier with inverse-document-frequency weighted cosine for mapping and analyst intent. The scorer records similarity and the margin over the next class. These are diagnostics, not calibrated confidence levels. The signal and editor roles choose from gated facts by policy. The independent reviewer recomputes cash postings with exact fractions. In Codex mode the same code checks remain active.
-- The controller owns ordered stage transitions, exact arithmetic, the repair cap, checksummed checkpoints, versioned outputs and approval receipts. A model selects a view of the evidence. Numeric claims are rendered from verified records. A failed narrative check yields a restricted factual redraft. The reviewer may veto that redraft again.
-- The reviewer accepts a correctly withheld result. That accepts the handling of uncertainty and leaves the underlying trade unresolved. The application records local owner acknowledgement only. It never sends anything externally.
+- **Codex** runs one ephemeral, read-only context per turn in an empty temporary directory. The model returns a decision, an allowed tool and a short handoff for each item. Python runs the tools. Handoffs are internal working notes. Numeric report fields come from checked records. Network or schema failures stop the run. An option outside an item's permitted set triggers a recorded fallback. The mapper marks it unknown, the reviewer blocks it and the other roles use their local choice.
+- **Local** uses inverse-document-frequency weighted cosine similarity to match descriptions and questions against examples. The scores and margins measure retrieval similarity. They have no probabilistic interpretation. Policies select eligible tools, evidence and follow-up actions. No language model is loaded or contacted.
+- **Replay** reuses the saved decisions. It checks the original packet and each ordered request against a digest covering the role, prompts, skill, tasks and tool catalog. An unmatched request stops replay. The controller executes all calculations and gates again. A new input requires local or live mode.
+- **Shared controls** enforce cash reconciliation using exact fractions, risk priority, checkpoint validation and versioned owner acknowledgement. The report cannot trigger a trade, contact a desk or release itself.
 
 ## Input contract
 

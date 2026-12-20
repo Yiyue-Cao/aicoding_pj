@@ -1,6 +1,5 @@
 """Two decision roles work on code-generated, evidence-bound alternatives."""
 from decimal import Decimal
-from .agents import infer
 from .ledger import number
 
 
@@ -25,7 +24,8 @@ def path_evidence(fact):
     if len(curve)==1:
         return curve, {"missing":"Only the decision quote is available inside two seconds."}
     def fmt(point):
-        return f'{point["value"]} ticks at {point["ms"]} ms ({point["id"]})'
+        unit = "tick" if abs(Decimal(point["value"]))==1 else "ticks"
+        return f'{point["value"]} {unit} at {point["ms"]} ms ({point["id"]})'
     end = curve[-1]
     choices = {"endpoint":"The last observed signed move was "+fmt(end)+"."}
     at = next((pt for pt in curve if pt["arrival"]),None)
@@ -37,39 +37,7 @@ def path_evidence(fact):
     return curve, choices
 
 
-def select_paths(cases, facts, engine):
-    tasks, defaults = {}, {}
-    for c in cases:
-        i = c["id"]
-        curve, choices = path_evidence(facts[i])
-        default = next(k for k in ("fade","arrival","endpoint","missing") if k in choices)
-        if "arrival" in choices and any(t in c["question"].lower() for t in ("network","faster","drift")):
-            default = "arrival"
-        defaults[i] = default
-        tasks[i] = dict(question=c["question"],curve=curve,eligible=choices)
-    plans = infer("signal",tasks,["arrival","fade","endpoint","missing"]) if engine=="codex" else defaults
-    for i,task in tasks.items():
-        key = plans[i] if plans[i] in task["eligible"] else defaults[i]
-        facts[i]["signal"] = dict(curve=task["curve"],choice=key,
-                     text=task["eligible"][key],fallback=key!=plans[i])
-    return {i:facts[i]["signal"]["choice"] for i in tasks}
-
-
 ACTIONS = {"HOLD":"Inspect the quarantined records with the desk owner before relying on this session.",
            "PENDING":"Request missing confirmations and charges before closing the session.",
            "LIMITED":"Preserve the cash result and request the missing price references.",
            "VERIFIED":"Send this reconciled session to the owner for review."}
-
-
-def edit(items, engine):
-    buckets = {s:[r["id"] for r in items if r["fact"]["status"]==s] for s in ACTIONS}
-    eligible = {k:v for k,v in buckets.items() if v}
-    if len(eligible)>1:
-        eligible.pop("VERIFIED",None)
-    key = next(iter(eligible))
-    decision = key
-    if engine=="codex":
-        decision = infer("editor",{"session":eligible},{s:ACTIONS[s] for s in eligible})["session"]
-    if decision in eligible and "HOLD" not in eligible:
-        key = decision
-    return dict(action=key, instruction=ACTIONS[key], cases=eligible[key],fallback=key!=decision)

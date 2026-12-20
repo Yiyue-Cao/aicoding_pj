@@ -70,14 +70,14 @@ img{display:block;width:100%;margin:17px 0 8px}
 <main>
 <div class="tag">From customer question to acceptance</div>
 <h1>Five roles share one evidence trail.</h1>
-<p class="lead">The owner sets the accounting policy. Agents interpret the request and select supported claims. Python checks each handoff and retains progress across sessions.</p>
+<p class="lead">Five agents used seven Codex calls on this session. Only two cases needed a second look. Open START_HERE.html and press Play to follow the recorded handoffs offline.</p>
 <img src="workflow.svg" alt="Customer and owner inputs, mapping, accounting, signal interpretation, execution analysis, independent review, bounded repair, release checks, editor and acceptance.">
-<div class="strip"><span style="--c:#cceee3">Model decision</span><span style="--c:#153b43">Program control</span><span style="--c:#ffe2c2">Owner decision</span><span style="--c:#dce5eb">Customer</span></div>
+<div class="strip"><span style="--c:#cceee3">Agent decision</span><span style="--c:#153b43">Program control</span><span style="--c:#ffe2c2">Owner decision</span><span style="--c:#dce5eb">Customer</span></div>
 <div class="half">
-<div><h2>Why separate review?</h2><p>The analyst sees the checked breakdown. A fresh reviewer also gets the original records. Python posts the cash flows independently with exact fractions. A reviewer can request a narrower answer, and two failed repairs block the case.</p></div>
-<div><h2>Who can release a result?</h2><p>The editor chooses which exception to raise first. I retain control over the broker mapping, benchmark, fee scope and release of each version. A correction to an input creates a new review. Approval of the prior version stays with that version.</p></div>
+<div><h2>Why did two cases return?</h2><p>The reviewer requested a clock check for TR-02 and a closing receipt for TR-03. The analyst ran both checks. The reviewer then accepted a combined entry cost for TR-02 and kept TR-03 out of the subtotal.</p></div>
+<div><h2>Who can release a result?</h2><p>The editor sent the quote issue to market data and the receipt request to operations. Python checks cash and enforces the required investigations. I set the benchmark and fee policy and sign off on each version.</p></div>
 </div>
-<p class="small" style="margin-top:18px">The complete input contracts, role permissions, knowledge sources and numerical definitions are in docs/design.md. Each role has its own prompt and procedure under roles/.</p>
+<p class="small" style="margin-top:18px">The live engine asks Codex for each decision. Offline, the reviewer can replay the captured calls or run local rules and example matching. See docs/design.md and roles/ for permissions and prompts.</p>
 </main>
 <footer><span>Yiyue Cao &nbsp; / &nbsp; TickTrace</span><span>Workflow &nbsp; 02 / 04</span></footer>
 </section>
@@ -112,7 +112,7 @@ img{display:block;width:100%;margin:17px 0 8px}
 <section class="page">
 <header><b>Tick<i>Trace</i></b><span class="meta">Verification and iteration</span></header>
 <main>
-<div class="tag">Release 1.1 &nbsp; / &nbsp; Test evidence</div>
+<div class="tag">Release 2.0 &nbsp; / &nbsp; Test evidence</div>
 <h1>A late receipt changes the answer.</h1>
 <p class="lead">The same receipt, delivered twice, must have the same effect as a single delivery. This rule is the central test of the recovery procedure.</p>
 <h2>01 &nbsp; Resume an interrupted review</h2>
@@ -121,14 +121,14 @@ img{display:block;width:100%;margin:17px 0 8px}
 <tr><th>Run</th><th>Cases recalculated</th><th class="r">Included</th><th class="r">Tick-lots</th></tr>
 <tr><td>Resume draft</td><td>None. Complete review.</td><td class="r">4 / 8</td><td class="r">+4.5</td></tr>
 <tr><td>Late receipt</td><td>TR-03 only</td><td class="r">5 / 8</td><td class="r">+2.5</td></tr>
-<tr><td>Replay</td><td>None. Same bundle ID.</td><td class="r">5 / 8</td><td class="r">+2.5</td></tr>
+<tr><td>Repeat input</td><td>None. Same bundle ID.</td><td class="r">5 / 8</td><td class="r">+2.5</td></tr>
 </table>
-<h2>02 &nbsp; Improve a reusable rule</h2>
-<p>The initial offline mapper could not classify “Aggregate brokerage levy”. It quarantined the alternate packet. Adding one reviewed fee example improved the fixed mapping checks from eight to nine out of nine. The original eight case outcomes stayed unchanged. The unknown control stayed unresolved. This small regression set includes the repaired example and cannot establish generalization to other brokers.</p>
+<h2>02 &nbsp; Repair the mapper after the pilot</h2>
+<p>The pilot recognized arrival, fee and touch records but escalated their validation. This erased three classifications and put all eight cases on hold. I separated label choices from checks and added timestamp, fee and price tests. A fresh model run then supported four net figures. Three cases remained pending and one remained on hold.</p>
 <h2>03 &nbsp; Verify the delivery independently</h2>
-<p>All 29 tests passed, including corrupted checkpoints, contradictory receipts, unsupported claims, a forced revision limit and an altered report after review. The five-role Codex run and the offline run agreed on the accounting outcomes. Their choice of which observation to discuss sometimes differed. The archived model decisions can be rendered without another model call.</p>
+<p>All 43 tests passed. They include an interrupted challenge, an altered request, a repeated objection and a damaged checkpoint. Offline replay reproduced the recorded review apart from its engine label. The local rules selected some different observations but agreed on all eight amounts and exclusions.</p>
 <div class="panel"><b>Limits and next test.</b> This prototype assumes one instrument, a common clock and one entry direction per case. It does not infer queue positions, handle partial inventory valuation or predict counterfactual fills. The next evaluation would use newly authored, blinded broker legends and clock discrepancies to measure when the mapper should abstain.</div>
-<p class="small">Reproduce the checks with python3 verify.py. See evidence/tests.txt, evidence/model-run.jsonl, evidence/update.json and evidence/recovery.json for the underlying records.</p>
+<p class="small">Reproduce the checks with python3 verify.py. See evidence/tests.txt, evidence/mapper-pilot.jsonl, evidence/model-calls.json and evidence/recovery.json for the underlying records.</p>
 </main>
 <footer><span>Yiyue Cao &nbsp; / &nbsp; TickTrace</span><span>Evidence &nbsp; 04 / 04</span></footer>
 </section>

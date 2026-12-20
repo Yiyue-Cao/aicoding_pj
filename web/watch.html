@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>TickTrace | Session monitor</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f4;color:#152d33;font:15px/1.5 system-ui,sans-serif;margin:0}
+header{color:white;background:#0e2c32;padding:18px max(4%,calc(50% - 490px));font-size:20px;font-weight:650}
+main{max-width:980px;width:92%;margin:28px auto}
+h1{font-size:30px;letter-spacing:-1px;margin:0}
+h2{font-size:17px;margin:0}
+#mode{margin:5px 0 20px;color:#496469}
+#status{background:#dbf1ea;border-left:4px solid #007566;padding:14px 18px;font-weight:600}
+#list{display:grid;gap:12px;margin:18px 0}
+article{background:white;padding:16px;border:1px solid #dbe4e3;border-radius:10px}
+p{margin:8px 0;padding-top:8px;border-top:1px solid #e9eeed;overflow-wrap:anywhere}
+small{font:12px/1.5 monospace;color:#286258}
+strong{color:#9d452a} a{color:white;text-decoration:none;background:#006959;padding:10px 16px;border-radius:6px}
+#end{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style></head>
+<body><header>TickTrace</header><main>
+<div id="end"><h1>Session monitor</h1><a hidden href="report" id="open">Inspect completed review ↗</a></div>
+<div id="mode"></div><div id="status" role="status">Connecting to the local controller…</div>
+<section id="list"></section></main>
+<script>
+const mode="__ENGINE__"
+const el=id=>document.getElementById(id)
+el('mode').textContent={codex:"Live Codex · Calls can take several minutes. Only synthetic events are sent.",replay:"Offline replay · Applying saved Codex decisions to newly computed evidence.",local:"Offline run · Local classification and policies. No model request."}[mode]
+const role={mapper:"Evidence mapper",signal:"Signal analyst",analyst:"Execution analyst",critic:"Independent reviewer",editor:"Report editor"}
+const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e}
+let count=0,turn=0,current,done=false
+function record(row){
+ if(row.stage==='dispatch'){
+   current=node('article','')
+   el('list').prepend(current)
+   current.append(node('h2',(++turn)+'  /  '+role[row.role]))
+   current.append(node('small','Assigned  ·  '+row.ids.join('   ')))
+   el('status').textContent='In progress · '+role[row.role]
+ }
+ if(row.stage==='decision'){
+   Object.entries(row.answers).forEach(([k,p])=>{
+    const line=node('p','')
+    line.append(node(p.choice==='revise'?'strong':'b',k+'  ·  '+p.choice+'  /  '+p.tool+'   '))
+    line.append(document.createTextNode(p.handoff))
+    current.append(line)
+   })
+ }
+ if(row.stage==='review'){
+   for(const [k,d] of Object.entries(row.decisions))if(d.verdict!=='accept'){
+      current.append(node('strong',k+' · '+d.verdict+' · '+d.reason+' '),document.createElement('br'))
+   }
+ }
+ if(row.stage==='follow_up'){
+   for(const [k,d] of Object.entries(row.results))current.append(node('p',k+' · '+d.result))
+ }
+ if(row.stage==='finished'){
+   el('status').textContent=turn+' team turns completed · '+row.count+' closed · '+(row.net??'withheld')+' tick-lots'
+   el('open').hidden=false
+   done=true
+ }
+ if(row.stage==='error'){
+   el('status').textContent='Stopped · '+row.error
+   done=true
+ }
+}
+async function refresh(){
+ try{
+   const records=await (await fetch('feed',{cache:'no-store'})).json()
+   records.slice(count).forEach(record)
+   count=records.length
+   if(!done)setTimeout(refresh,650)
+ }catch(e){el('status').textContent='The local controller is unavailable. Check the terminal.'}
+}
+refresh()
+</script></body></html>

@@ -4,14 +4,13 @@
     "instruction": "Inspect the quarantined records with the desk owner before relying on this session.",
     "cases": [
       "TR-08"
-    ],
-    "fallback": false
+    ]
   },
   "session": "DEMO-01",
   "instrument": "SIM-FUT",
   "source": "b80ea9c5bfd8b1f152d0bfde2d736cc325dff7ae3801d16e88c7b82d7d6fe9bb",
-  "program": "5eafadc8b01ef8ee375f35ba0db8ac111be1c8e912a8fc9e7e5c3939e81a5dd0",
-  "version": "1.1",
+  "program": "29f5f36489d82b5fce15f814ce15d854ae596c2a8628c47238b809817bbea9ba",
+  "version": "2.0",
   "engine": "codex",
   "legend": {
     "D": "Desk sends a trading decision",
@@ -369,10 +368,152 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Independent postings agree",
-          "lens": "timing"
+          "lens": "timing",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "1361c45f62081d99a53e8d3c5c2d41ddb735ba2725e8e514a3c6d97d122e1fb5"
+      "source": "1361c45f62081d99a53e8d3c5c2d41ddb735ba2725e8e514a3c6d97d122e1fb5",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "6 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit / C → fee",
+          "result": "Event structure passed. The cash calculation is available.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2",
+            "C1"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            },
+            "C": {
+              "choice": "fee",
+              "tool": "cost",
+              "handoff": "Validate the total commission as one fee amount.",
+              "fallback": false,
+              "result": "0 invalid cost values",
+              "mapped": "fee"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "arrival",
+          "tool": "span",
+          "message": "Compare the observed arrival drift; execution evidence is needed to assess whether speed could have saved the loss.",
+          "result": "Observed range · 6 ticks.",
+          "refs": [
+            "V2",
+            "Q1"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "By order arrival the signed move was 3 ticks at 80 ms (Q2)."
+        },
+        {
+          "role": "analyst",
+          "choice": "timing",
+          "tool": "price_bridge",
+          "message": "Check synchronized gateway timestamps because arrival drift alone cannot prove faster routing would save the loss.",
+          "result": "Before arrival -3 · Entry vs arrival -1 tick-lots.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Observed arrival drift does not prove faster routing would have prevented the loss.",
+          "result": "Independent postings agree",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "monitor",
+          "tool": "research",
+          "message": "Track synchronized gateway timestamps next session to assess whether faster routing could reduce losses.",
+          "result": "Track this pattern next session. Route to Execution research.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-02",
@@ -660,12 +801,189 @@
       "review": [
         {
           "round": 1,
+          "verdict": "revise",
+          "reason": "Check the exact venue timestamp and identify the nearest quote.",
+          "lens": "timing",
+          "source": "Reviewer",
+          "request": "clock_check"
+        },
+        {
+          "round": 2,
           "verdict": "accept",
           "reason": "Independent postings agree",
-          "lens": "timing"
+          "lens": "timing",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "9bcc5df05fd2c1eeb315506d8f3a05f7c1cf717248ef4081ef568107ee95b712"
+      "source": "9bcc5df05fd2c1eeb315506d8f3a05f7c1cf717248ef4081ef568107ee95b712",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "6 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit / C → fee",
+          "result": "No matched arrival book. Keep the entry difference combined",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2",
+            "C1",
+            "Q4"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            },
+            "C": {
+              "choice": "fee",
+              "tool": "cost",
+              "handoff": "Validate the total commission as one fee amount.",
+              "fallback": false,
+              "result": "0 invalid cost values",
+              "mapped": "fee"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "coverage",
+          "message": "Check timestamp coverage and obtain the arrival timestamp and entry fill to separate drift from execution price.",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q4",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 4 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "timing",
+          "tool": "price_bridge",
+          "message": "Keep entry costs combined until a matching arrival book and venue receipt timestamp are available.",
+          "result": "Entry vs intent -4 tick-lots.",
+          "refs": [
+            "I1",
+            "Q1",
+            "F1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "revise",
+          "tool": "clock_check",
+          "message": "Find the nearest actual quote to venue arrival without substituting it for the missing arrival quote.",
+          "result": "Check the exact venue timestamp and identify the nearest quote.",
+          "refs": [
+            "I1",
+            "Q1",
+            "F1"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "verdict": "revise",
+          "gate": "Reviewer",
+          "request": "clock_check"
+        },
+        {
+          "role": "analyst",
+          "choice": "timing",
+          "tool": "clock_check",
+          "message": "Check the nearest quote to venue receipt and keep entry costs combined until an exact arrival book is found.",
+          "result": "Arrival 80 ms. Nearest book 81 ms (+1 ms). Reject this quote for arrival attribution.",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": "clock_check"
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Keep arrival drift and entry costs combined because the nearest quote came after arrival.",
+          "result": "Independent postings agree",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "exact_book",
+          "tool": "data",
+          "message": "Request an exact arrival book and keep entry costs combined until it is available.",
+          "result": "Request timestamp-matched quotes. Route to Market data team.",
+          "refs": [
+            "A1",
+            "Q4"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-03",
@@ -894,12 +1212,176 @@
       "review": [
         {
           "round": 1,
+          "verdict": "revise",
+          "reason": "Look for the execution report behind the apparent touch.",
+          "lens": "fill",
+          "source": "Reviewer",
+          "request": "receipt_check"
+        },
+        {
+          "round": 2,
           "verdict": "accept",
           "reason": "Correctly withheld",
-          "lens": "fill"
+          "lens": "fill",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "2ade20c516143d07096506b0a4fcf5d1a8df0587041aeede3b1d37e302000e0f"
+      "source": "2ade20c516143d07096506b0a4fcf5d1a8df0587041aeede3b1d37e302000e0f",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "5 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / T → touch",
+          "result": "Unmatched quantity. Request closing fills and a position statement",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "T1"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "T": {
+              "choice": "touch",
+              "tool": "price",
+              "handoff": "Validate the observed touch price without treating it as execution evidence.",
+              "fallback": false,
+              "result": "0 invalid price values",
+              "mapped": "touch"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "coverage",
+          "message": "Verify the closing execution record; a quote touch does not establish a fill.",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 4 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "fill",
+          "tool": "inventory",
+          "message": "A quote touch cannot prove a close, so request closing execution receipts and a position statement.",
+          "result": "1 opened, 0 closed, 1 unmatched.",
+          "refs": [
+            "F1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "revise",
+          "tool": "receipt_check",
+          "message": "Match the quote touch against closing execution receipts and fee evidence.",
+          "result": "Look for the execution report behind the apparent touch.",
+          "refs": [
+            "F1"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "verdict": "revise",
+          "gate": "Reviewer",
+          "request": "receipt_check"
+        },
+        {
+          "role": "analyst",
+          "choice": "fill",
+          "tool": "receipt_check",
+          "message": "A quote touch cannot prove a close, so request the closing execution receipt, fee record and position statement.",
+          "result": "1 touch(es), 0 exit receipt(s), 0 final charge(s). Request a closing receipt. A touch cannot settle the order.",
+          "refs": [
+            "F1",
+            "T1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": "receipt_check"
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Keep final net withheld until closing execution and fee records confirm settlement.",
+          "result": "Correctly withheld",
+          "refs": [
+            "F1",
+            "T1"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "receipts",
+          "tool": "operations",
+          "message": "Keep PENDING and obtain the closing execution receipt, fee record and position statement.",
+          "result": "Obtain missing trade and position records. Route to Reconciliation desk.",
+          "refs": [
+            "F1",
+            "T1"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-04",
@@ -1244,10 +1726,151 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Independent postings agree",
-          "lens": "charges"
+          "lens": "charges",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "95d2b42b853e02c8828879741b6c2518a0f0bdbdc1c9e50e1db8cc168e7f4c11"
+      "source": "95d2b42b853e02c8828879741b6c2518a0f0bdbdc1c9e50e1db8cc168e7f4c11",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "6 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit / C → fee",
+          "result": "Event structure passed. The cash calculation is available.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2",
+            "C1",
+            "Q4",
+            "F3"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            },
+            "C": {
+              "choice": "fee",
+              "tool": "cost",
+              "handoff": "Validate the total commission as one fee amount.",
+              "fallback": false,
+              "result": "0 invalid cost values",
+              "mapped": "fee"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "span",
+          "message": "Obtain actual fills and all fees before assessing retained profit.",
+          "result": "Observed range · 7 ticks.",
+          "refs": [
+            "Q3",
+            "Q1"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 7 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "charges",
+          "tool": "charges",
+          "message": "Reconcile gross proceeds from all fills against the confirmed round-trip fee statement to establish net profit.",
+          "result": "Gross 6 less fees of 1.5 = 4.5 tick-lots.",
+          "refs": [
+            "F1",
+            "F3",
+            "F2",
+            "C1"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Both closing fills and the confirmed fee support the reported net profit.",
+          "result": "Independent postings agree",
+          "refs": [
+            "F1",
+            "F3",
+            "F2",
+            "C1"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "owner",
+          "message": "Retain the verified fills and confirmed round-trip fee reconciliation for owner sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Desk owner.",
+          "refs": [
+            "F1",
+            "F3",
+            "F2",
+            "C1"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-05",
@@ -1480,10 +2103,138 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Correctly withheld",
-          "lens": "position"
+          "lens": "position",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "c65ca7f96f05b5621baf19ae615ced184006f55ec823781fd82e61053cc58d8d"
+      "source": "c65ca7f96f05b5621baf19ae615ced184006f55ec823781fd82e61053cc58d8d",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "5 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit",
+          "result": "Unmatched quantity. Request closing fills and a position statement",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "coverage",
+          "message": "Reconcile closing fills and remaining quantity to determine whether the position is closed or marked.",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 4 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "position",
+          "tool": "inventory",
+          "message": "Request closing fills and a position statement to confirm whether the unmatched quantity remains open.",
+          "result": "2 opened, 1 closed, 1 unmatched.",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Keep final net withheld until closing fills and a position statement resolve the unmatched quantity.",
+          "result": "Correctly withheld",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "receipts",
+          "tool": "operations",
+          "message": "Keep PENDING and obtain closing fills and a position statement to resolve the unmatched quantity.",
+          "result": "Obtain missing trade and position records. Route to Reconciliation desk.",
+          "refs": [
+            "F1",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-06",
@@ -1716,10 +2467,158 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Correctly withheld",
-          "lens": "charges"
+          "lens": "charges",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "7c6272062a9c9ad9535e15939a10f0f58dc02e032381f8654d64260778d5ea5e"
+      "source": "7c6272062a9c9ad9535e15939a10f0f58dc02e032381f8654d64260778d5ea5e",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "5 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit",
+          "result": "Missing fee statement. Request the total charge",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "span",
+          "message": "Include verified fills and fees before submitting net profit for owner release.",
+          "result": "Observed range · 6 ticks.",
+          "refs": [
+            "V2",
+            "Q1"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 4 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "charges",
+          "tool": "charges",
+          "message": "Withhold net profit until the fee statement confirms the total round-trip charge.",
+          "result": "A final charge or a complete round trip is missing.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Keep net profit withheld until the fee statement confirms the total charge.",
+          "result": "Correctly withheld",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "fee_file",
+          "tool": "operations",
+          "message": "Keep PENDING and withhold net profit until the final fee statement confirms the total charge.",
+          "result": "Obtain the final fee file. Route to Reconciliation desk.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-07",
@@ -2030,10 +2929,144 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Independent postings agree",
-          "lens": "integrity"
+          "lens": "integrity",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "882b7c932bdcf7076f83c95d6ec296ebd243e7247c6da71ce4cbcf4ea9e44893"
+      "source": "882b7c932bdcf7076f83c95d6ec296ebd243e7247c6da71ce4cbcf4ea9e44893",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "6 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit / C → fee",
+          "result": "Event structure passed. The cash calculation is available.",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2",
+            "C1"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            },
+            "C": {
+              "choice": "fee",
+              "tool": "cost",
+              "handoff": "Validate the total commission as one fee amount.",
+              "fallback": false,
+              "result": "0 invalid cost values",
+              "mapped": "fee"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "endpoint",
+          "tool": "coverage",
+          "message": "Reconcile unique execution IDs and fees to assess whether duplicate messages affected net profit.",
+          "result": "6 samples from 0 to 2000 ms.",
+          "refs": [
+            "Q1",
+            "Q2",
+            "V1",
+            "V2",
+            "V3",
+            "Q3"
+          ],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The last observed signed move was 10 ticks at 2000 ms (Q3)."
+        },
+        {
+          "role": "analyst",
+          "choice": "integrity",
+          "tool": "identity",
+          "message": "Check repeated execution IDs and count exact retransmissions once before confirming net profit.",
+          "result": "1 exact repeat(s), 0 conflicting repeat(s).",
+          "refs": [
+            "F2"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "The identical F2 retransmission was correctly counted once and did not change net profit.",
+          "result": "Independent postings agree",
+          "refs": [
+            "F2"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "reconcile",
+          "tool": "owner",
+          "message": "Retain the reconciliation showing the identical F2 retransmission was counted once for sign-off.",
+          "result": "Retain the reconciliation for sign-off. Route to Desk owner.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     },
     {
       "id": "TR-08",
@@ -2149,10 +3182,137 @@
           "round": 1,
           "verdict": "accept",
           "reason": "Quarantined evidence",
-          "lens": "integrity"
+          "lens": "integrity",
+          "source": "Independent check",
+          "request": null
         }
       ],
-      "source": "5092f6c7842b4e3ab7bd690c604b2109f6a4a8fcbf1cbb23e244b175f49b476f"
+      "source": "5092f6c7842b4e3ab7bd690c604b2109f6a4a8fcbf1cbb23e244b175f49b476f",
+      "steps": [
+        {
+          "role": "mapper",
+          "choice": "6 labels",
+          "tool": "inspect fields",
+          "message": "D → intent / B → quote / A → arrival / E → entry / X → exit / C → fee",
+          "result": "Conflicting duplicate F2",
+          "refs": [
+            "I1",
+            "Q1",
+            "A1",
+            "Q2",
+            "F1",
+            "V1",
+            "V2",
+            "V3",
+            "Q3",
+            "F2",
+            "C1"
+          ],
+          "target": "signal",
+          "fallback": false,
+          "checks": {
+            "D": {
+              "choice": "intent",
+              "tool": "quantity",
+              "handoff": "Validate the decision quantity as a positive whole-lot size.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "intent"
+            },
+            "B": {
+              "choice": "quote",
+              "tool": "book",
+              "handoff": "Check bid and ask ordering in the venue snapshot.",
+              "fallback": false,
+              "result": "0 crossed or malformed quotes",
+              "mapped": "quote"
+            },
+            "A": {
+              "choice": "arrival",
+              "tool": "timestamp",
+              "handoff": "Validate the venue timestamp; empty extra fields are correct for arrival.",
+              "fallback": false,
+              "result": "0 invalid ms values",
+              "mapped": "arrival"
+            },
+            "E": {
+              "choice": "entry",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed opening fill quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "entry"
+            },
+            "X": {
+              "choice": "exit",
+              "tool": "quantity",
+              "handoff": "Validate the confirmed closing execution quantity.",
+              "fallback": false,
+              "result": "0 invalid sizes",
+              "mapped": "exit"
+            },
+            "C": {
+              "choice": "fee",
+              "tool": "cost",
+              "handoff": "Validate the total commission as one fee amount.",
+              "fallback": false,
+              "result": "0 invalid cost values",
+              "mapped": "fee"
+            }
+          }
+        },
+        {
+          "role": "signal",
+          "choice": "missing",
+          "tool": "no_data",
+          "message": "Keep the event set quarantined and resolve conflicting fills before releasing a price path.",
+          "result": "The event set is quarantined. Withhold the price path.",
+          "refs": [],
+          "target": "analyst",
+          "fallback": false,
+          "observation": "The event set is quarantined. Withhold the price path."
+        },
+        {
+          "role": "analyst",
+          "choice": "integrity",
+          "tool": "identity",
+          "message": "Keep both conflicting F2 records quarantined and request the authoritative venue execution receipt.",
+          "result": "0 exact repeat(s), 1 conflicting repeat(s).",
+          "refs": [
+            "F2"
+          ],
+          "target": "critic",
+          "fallback": false,
+          "follow_up": null
+        },
+        {
+          "role": "critic",
+          "choice": "accept",
+          "tool": "clear",
+          "message": "Keep both conflicting F2 records quarantined pending an authoritative venue execution receipt.",
+          "result": "Quarantined evidence",
+          "refs": [
+            "F2"
+          ],
+          "target": "editor",
+          "fallback": false,
+          "verdict": "accept",
+          "gate": "Independent check",
+          "request": null
+        },
+        {
+          "role": "editor",
+          "choice": "correction",
+          "tool": "operations",
+          "message": "Maintain HOLD and quarantine both conflicting F2 records until the authoritative venue receipt arrives.",
+          "result": "Resolve conflicting or quarantined source data. Route to Reconciliation desk.",
+          "refs": [
+            "F2"
+          ],
+          "target": "owner",
+          "fallback": false
+        }
+      ]
     }
   ],
   "closed": 4,
