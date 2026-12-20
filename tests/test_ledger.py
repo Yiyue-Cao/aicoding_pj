@@ -61,3 +61,12 @@ class LedgerTests(unittest.TestCase):
         self.events.pop(1)
         r = assess(self.c, TAGS)
         self.assertEqual((r["net"],r["rows"]),("-2",[]))
+
+    def test_distributed_packets(self):
+        from tools.fixtures import ROOT
+        import json
+        for name in ["session","alternate","late"]:
+            data = json.loads((ROOT/"examples"/(name+".json")).read_text())
+            self.assertTrue(data["cases"])
+            if name=="session":
+                self.assertEqual(data, sample())

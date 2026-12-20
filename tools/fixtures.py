@@ -54,7 +54,7 @@ def sample():
 
 
 def write(name, packet):
-    (ROOT/"examples"/(name+".json")).write_text(json.dumps(packet, indent=2)+"\\n", encoding="utf8")
+    (ROOT/"examples"/(name+".json")).write_text(json.dumps(packet, indent=2)+"\n", encoding="utf8")
 
 
 if __name__ == "__main__":
